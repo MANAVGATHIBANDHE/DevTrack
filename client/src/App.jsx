@@ -6,6 +6,7 @@ import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
 import Projects from "./pages/Projects";
 import Tasks from "./pages/Tasks";
+import Issues from "./pages/Issues";
 
 import ProtectedRoute from "./routes/ProtectedRoute";
 
@@ -19,6 +20,7 @@ function App() {
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/projects" element={<Projects />} />
         <Route path="/tasks" element={<Tasks />} />
+        <Route path="/issues" element={<Issues />} />
       </Route>
 
       <Route path="/" element={<Navigate to="/dashboard" replace />} />

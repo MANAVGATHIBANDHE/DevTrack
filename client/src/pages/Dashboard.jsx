@@ -156,11 +156,13 @@ const Dashboard = () => {
             <span>Tasks</span>
           </NavLink>
 
-          <div className="nav-item disabled">
+          <NavLink
+            to="/issues"
+            className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}
+          >
             <Bug size={19} />
             <span>Issues</span>
-            <small>Coming soon</small>
-          </div>
+          </NavLink>
         </nav>
 
         <div className="sidebar-bottom">

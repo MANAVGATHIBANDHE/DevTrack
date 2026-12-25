@@ -1,0 +1,38 @@
+
+/* Issue status badges */
+.task-status.status-open {
+  color: #b45309;
+  background: #fff7ed;
+}
+
+.task-status.status-resolved {
+  color: #047857;
+  background: #ecfdf5;
+}
+
+.task-status.status-closed {
+  color: #64748b;
+  background: #f1f5f9;
+}
+
+/* Critical issue priority */
+.task-priority.priority-critical {
+  color: #b91c1c;
+  font-weight: 700;
+}
+
+/* Issue statistics */
+.issue-stat-open {
+  color: #b45309;
+  background: #fff7ed;
+}
+
+.issue-stat-progress {
+  color: #1d4ed8;
+  background: #eff6ff;
+}
+
+.issue-stat-resolved {
+  color: #047857;
+  background: #ecfdf5;
+}
