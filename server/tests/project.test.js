@@ -7,6 +7,7 @@ import request from "supertest";
 
 import User from "../src/models/User.js";
 import Project from "../src/models/Project.js";
+import Notification from "../src/models/Notification.js";
 
 let app;
 let owner;
@@ -47,6 +48,7 @@ before(async () => {
 
   await User.init();
   await Project.init();
+  await Notification.init();
 
   // Remove only records belonging to these dedicated test accounts.
   const existingUsers = await User.find({
@@ -54,6 +56,10 @@ before(async () => {
   }).select("_id");
 
   const existingIds = existingUsers.map((user) => user._id);
+
+  await Notification.deleteMany({
+    recipient: { $in: existingIds },
+  });
 
   await Project.deleteMany({
     owner: { $in: existingIds },
@@ -93,10 +99,12 @@ before(async () => {
 
 after(async () => {
   if (owner?._id) {
+    await Notification.deleteMany({ recipient: owner._id });
     await Project.deleteMany({ owner: owner._id });
   }
 
   if (anotherUser?._id) {
+    await Notification.deleteMany({ recipient: anotherUser._id });
     await Project.deleteMany({ owner: anotherUser._id });
   }
 
@@ -140,6 +148,17 @@ test("DevTrack Project Management API", async (t) => {
     createdProjectId = response.body.project._id;
 
     assert.ok(createdProjectId);
+
+    // Verify that project creation generates a database notification.
+    const notification = await Notification.findOne({
+      recipient: owner._id,
+      type: "project.created",
+      resourceId: createdProjectId,
+    });
+
+    assert.ok(notification, "Project creation notification should exist");
+    assert.equal(notification.title, "Project created");
+    assert.equal(notification.isRead, false);
   });
 
   await t.test("rejects invalid project data", async () => {
@@ -279,6 +298,16 @@ test("DevTrack Project Management API", async (t) => {
     assert.equal(response.status, 200);
     assert.equal(response.body.project.title, "DevTrack Updated Project");
     assert.equal(response.body.project.status, "completed");
+
+    // Verify that project updates generate a database notification.
+    const notification = await Notification.findOne({
+      recipient: owner._id,
+      type: "project.updated",
+      resourceId: createdProjectId,
+    });
+
+    assert.ok(notification, "Project update notification should exist");
+    assert.equal(notification.title, "Project updated");
   });
 
   await t.test("rejects an empty project update", async () => {
@@ -324,6 +353,16 @@ test("DevTrack Project Management API", async (t) => {
 
     assert.equal(response.status, 200);
     assert.equal(response.body.success, true);
+
+    // Verify that project deletion generates a database notification.
+    const notification = await Notification.findOne({
+      recipient: owner._id,
+      type: "project.deleted",
+      resourceId: createdProjectId,
+    });
+
+    assert.ok(notification, "Project deletion notification should exist");
+    assert.equal(notification.title, "Project deleted");
   });
 
   await t.test("returns 404 when retrieving a deleted project", async () => {

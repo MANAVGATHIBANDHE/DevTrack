@@ -13,7 +13,6 @@ import {
   X,
   RefreshCw,
   LogOut,
-  Bell,
   CircleAlert,
   CircleCheck,
   Clock3,
@@ -23,6 +22,7 @@ import {
 import { useAuth } from "../context/AuthContext";
 import issueService from "../services/issueService";
 import projectService from "../services/projectService";
+import NotificationBell from "../components/NotificationBell";
 
 import "./Tasks.css";
 import "./Issues.css";
@@ -367,10 +367,13 @@ function Issues() {
         <div className="sidebar-bottom">
           <div className="sidebar-section-label">PREFERENCES</div>
 
-          <div className="nav-item disabled">
+          <NavLink
+            to="/settings"
+            className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}
+          >
             <Settings size={19} />
             <span>Settings</span>
-          </div>
+          </NavLink>
 
           <button className="logout-button" onClick={handleLogout}>
             <LogOut size={19} />
@@ -387,21 +390,21 @@ function Issues() {
           </div>
 
           <div className="dashboard-header-actions">
-            <button
-              className="notification-button"
-              type="button"
-              aria-label="Notifications"
-              title="Notifications"
+            <NotificationBell />
+
+            <NavLink
+              to="/profile"
+              className="header-profile-link"
+              aria-label="Open your profile"
+              title="Open profile"
             >
-              <Bell size={19} />
-            </button>
+              <div className="user-avatar">{getUserInitial()}</div>
 
-            <div className="user-avatar">{getUserInitial()}</div>
-
-            <div className="header-user-info">
-              <strong>{user?.name || "Developer"}</strong>
-              <span>{user?.role || "user"}</span>
-            </div>
+              <div className="header-user-info">
+                <strong>{user?.name || "Developer"}</strong>
+                <span>{user?.role || "user"}</span>
+              </div>
+            </NavLink>
           </div>
         </header>
 

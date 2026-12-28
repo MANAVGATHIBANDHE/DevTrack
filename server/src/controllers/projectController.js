@@ -1,6 +1,8 @@
 import mongoose from "mongoose";
 
 import Project from "../models/Project.js";
+import { createNotification } from "../services/notificationService.js";
+
 import {
   createProjectSchema,
   updateProjectSchema,
@@ -25,6 +27,15 @@ export const createProject = async (req, res, next) => {
     const project = await Project.create({
       ...result.data,
       owner: req.user._id,
+    });
+
+    await createNotification({
+      recipient: req.user._id,
+      type: "project.created",
+      title: "Project created",
+      message: `Your project "${project.title}" was created successfully.`,
+      resourceType: "project",
+      resourceId: project._id,
     });
 
     return res.status(201).json({
@@ -72,10 +83,7 @@ export const getProjects = async (req, res, next) => {
       const safeSearch = search.trim().slice(0, 100);
 
       if (safeSearch) {
-        const escapedSearch = safeSearch.replace(
-          /[.*+?^${}()|[\]\\]/g,
-          "\\$&"
-        );
+        const escapedSearch = safeSearch.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
         filter.title = {
           $regex: escapedSearch,
@@ -156,6 +164,18 @@ export const updateProject = async (req, res, next) => {
       });
     }
 
+    const existingProject = await Project.findOne({
+      _id: projectId,
+      owner: req.user._id,
+    }).select("_id title");
+
+    if (!existingProject) {
+      return res.status(404).json({
+        success: false,
+        message: "Project not found",
+      });
+    }
+
     const project = await Project.findOneAndUpdate(
       {
         _id: projectId,
@@ -174,6 +194,15 @@ export const updateProject = async (req, res, next) => {
         message: "Project not found",
       });
     }
+
+    await createNotification({
+      recipient: req.user._id,
+      type: "project.updated",
+      title: "Project updated",
+      message: `Your project "${project.title}" was updated successfully.`,
+      resourceType: "project",
+      resourceId: project._id,
+    });
 
     return res.status(200).json({
       success: true,
@@ -209,6 +238,15 @@ export const deleteProject = async (req, res, next) => {
       });
     }
 
+    await createNotification({
+      recipient: req.user._id,
+      type: "project.deleted",
+      title: "Project deleted",
+      message: `Your project "${project.title}" was deleted.`,
+      resourceType: "project",
+      resourceId: project._id,
+    });
+
     return res.status(200).json({
       success: true,
       message: "Project deleted successfully",
@@ -217,7 +255,6 @@ export const deleteProject = async (req, res, next) => {
     next(error);
   }
 };
-
 
 // Retrieve dashboard statistics for the authenticated user.
 export const getDashboardStats = async (req, res, next) => {

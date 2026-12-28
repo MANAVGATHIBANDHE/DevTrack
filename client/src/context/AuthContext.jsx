@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext, useEffect, useState } from "react";
 
 import api from "../services/api";
@@ -7,6 +8,12 @@ const AuthContext = createContext(null);
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+
+  // Apply the user's saved appearance preference across the application.
+  useEffect(() => {
+    const theme = user?.preferences?.theme || "system";
+    document.documentElement.dataset.theme = theme;
+  }, [user?.preferences?.theme]);
 
   // Restore the authenticated session when the app loads.
   useEffect(() => {
@@ -21,6 +28,7 @@ export const AuthProvider = ({ children }) => {
       try {
         const response = await api.get("/auth/me");
         setUser(response.data.user);
+        // eslint-disable-next-line no-unused-vars
       } catch (error) {
         localStorage.removeItem("devtrack_token");
         setUser(null);
@@ -31,6 +39,12 @@ export const AuthProvider = ({ children }) => {
 
     restoreSession();
   }, []);
+
+  // Apply the user's saved appearance preference across the application.
+  useEffect(() => {
+    const theme = user?.preferences?.theme || "system";
+    document.documentElement.dataset.theme = theme;
+  }, [user?.preferences?.theme]);
 
   // Register a new account.
   const register = async (userData) => {
@@ -58,17 +72,26 @@ export const AuthProvider = ({ children }) => {
     setUser(null);
   };
 
+  // Update the authenticated user's information across the application.
+  const updateUser = (updatedUser) => {
+    setUser((currentUser) => ({
+      ...currentUser,
+      ...updatedUser,
+    }));
+  };
+
   const value = {
     user,
     loading,
     register,
     login,
     logout,
+    updateUser,
     isAuthenticated: Boolean(user),
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
-};
+};;;
 
 // Custom hook for accessing authentication state.
 export const useAuth = () => {

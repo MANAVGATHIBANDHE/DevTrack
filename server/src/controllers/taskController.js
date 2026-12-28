@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 
 import Task from "../models/Task.js";
 import Project from "../models/Project.js";
+import { createNotification } from "../services/notificationService.js";
 
 import {
   createTaskSchema,
@@ -53,6 +54,15 @@ export const createTask = async (req, res, next) => {
       ...taskData,
       project,
       owner: req.user._id,
+    });
+
+    await createNotification({
+      recipient: req.user._id,
+      type: "task.created",
+      title: "Task created",
+      message: `Your task "${task.title}" was created successfully.`,
+      resourceType: "task",
+      resourceId: task._id,
     });
 
     return res.status(201).json({
@@ -192,11 +202,11 @@ export const updateTask = async (req, res, next) => {
       });
     }
 
-    // Check that the task exists and belongs to this user.
+    // Fetch the existing task so we can detect a completion transition.
     const existingTask = await Task.findOne({
       _id: taskId,
       owner: req.user._id,
-    }).select("_id");
+    }).select("_id title status");
 
     if (!existingTask) {
       return res.status(404).json({
@@ -232,6 +242,36 @@ export const updateTask = async (req, res, next) => {
       },
     ).populate("project", "title status");
 
+    if (!task) {
+      return res.status(404).json({
+        success: false,
+        message: "Task not found",
+      });
+    }
+
+    const completedNow =
+      existingTask.status !== "done" && task.status === "done";
+
+    if (completedNow) {
+      await createNotification({
+        recipient: req.user._id,
+        type: "task.completed",
+        title: "Task completed",
+        message: `Your task "${task.title}" has been completed.`,
+        resourceType: "task",
+        resourceId: task._id,
+      });
+    } else {
+      await createNotification({
+        recipient: req.user._id,
+        type: "task.updated",
+        title: "Task updated",
+        message: `Your task "${task.title}" was updated successfully.`,
+        resourceType: "task",
+        resourceId: task._id,
+      });
+    }
+
     return res.status(200).json({
       success: true,
       message: "Task updated successfully",
@@ -265,6 +305,15 @@ export const deleteTask = async (req, res, next) => {
         message: "Task not found",
       });
     }
+
+    await createNotification({
+      recipient: req.user._id,
+      type: "task.deleted",
+      title: "Task deleted",
+      message: `Your task "${task.title}" was deleted.`,
+      resourceType: "task",
+      resourceId: task._id,
+    });
 
     return res.status(200).json({
       success: true,

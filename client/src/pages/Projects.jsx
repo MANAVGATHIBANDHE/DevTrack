@@ -15,11 +15,11 @@ import {
   X,
   ArrowUpRight,
   LoaderCircle,
-  Bell,
 } from "lucide-react";
 
 import { useAuth } from "../context/AuthContext";
 import projectService from "../services/projectService";
+import NotificationBell from "../components/NotificationBell";
 import "./Projects.css";
 
 const initialForm = {
@@ -294,10 +294,13 @@ const Projects = () => {
         <div className="sidebar-bottom">
           <div className="sidebar-section-label">PREFERENCES</div>
 
-          <div className="nav-item disabled">
+          <NavLink
+            to="/settings"
+            className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}
+          >
             <Settings size={19} />
             <span>Settings</span>
-          </div>
+          </NavLink>
 
           <button className="logout-button" onClick={handleLogout}>
             <LogOut size={19} />
@@ -314,22 +317,23 @@ const Projects = () => {
           </div>
 
           <div className="dashboard-header-actions">
-            <button
-              className="notification-button"
-              type="button"
-              aria-label="Notifications"
-              title="Notifications"
+            <NotificationBell />
+            
+            <NavLink
+              to="/profile"
+              className="header-profile-link"
+              aria-label="Open your profile"
+              title="Open profile"
             >
-              <Bell size={19} />
-            </button>
-            <div className="user-avatar">
-              {user?.name?.charAt(0)?.toUpperCase() || "D"}
-            </div>
+              <div className="user-avatar">
+                {user?.name?.charAt(0)?.toUpperCase() || "D"}
+              </div>
 
-            <div className="header-user-info">
-              <strong>{user?.name || "Developer"}</strong>
-              <span>{user?.role || "user"}</span>
-            </div>
+              <div className="header-user-info">
+                <strong>{user?.name || "Developer"}</strong>
+                <span>{user?.role || "user"}</span>
+              </div>
+            </NavLink>
           </div>
         </header>
 

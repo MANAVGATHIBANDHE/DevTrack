@@ -5,6 +5,9 @@ import {
   register,
   login,
   getCurrentUser,
+  updateProfile,
+  changePassword,
+  updatePreferences,
 } from "../controllers/authController.js";
 
 import { protect } from "../middleware/authMiddleware.js";
@@ -24,6 +27,12 @@ const authLimiter = rateLimit({
 
 router.post("/register", authLimiter, register);
 router.post("/login", authLimiter, login);
+
 router.get("/me", protect, getCurrentUser);
+
+// Protected profile and password management.
+router.patch("/profile", protect, updateProfile);
+router.patch("/password", protect, changePassword);
+router.patch("/preferences", protect, updatePreferences);
 
 export default router;
