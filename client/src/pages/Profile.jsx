@@ -55,7 +55,7 @@ const Profile = () => {
     }
 
     if (trimmedName.length > 80) {
-      setProfileError("Name cannot exceed 80 characters.");
+      setProfileError("Name cannot exceed 50 characters.");
       return;
     }
 
@@ -212,7 +212,7 @@ const Profile = () => {
                   setProfileSuccess("");
                 }}
                 placeholder="Enter your full name"
-                maxLength={80}
+                maxLength={50}
                 autoComplete="name"
                 required
               />
