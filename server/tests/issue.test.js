@@ -8,6 +8,7 @@ import request from "supertest";
 import User from "../src/models/User.js";
 import Project from "../src/models/Project.js";
 import Issue from "../src/models/Issue.js";
+import Notification from "../src/models/Notification.js";
 
 let app;
 let owner;
@@ -51,6 +52,7 @@ before(async () => {
   await User.init();
   await Project.init();
   await Issue.init();
+  await Notification.init();
 
   // Remove only data belonging to these dedicated test accounts.
   const existingUsers = await User.find({
@@ -58,6 +60,10 @@ before(async () => {
   }).select("_id");
 
   const existingIds = existingUsers.map((user) => user._id);
+
+  await Notification.deleteMany({
+    recipient: { $in: existingIds },
+  });
 
   await Issue.deleteMany({
     owner: { $in: existingIds },
@@ -111,11 +117,13 @@ before(async () => {
 
 after(async () => {
   if (owner?._id) {
+    await Notification.deleteMany({ recipient: owner._id });
     await Issue.deleteMany({ owner: owner._id });
     await Project.deleteMany({ owner: owner._id });
   }
 
   if (anotherUser?._id) {
+    await Notification.deleteMany({ recipient: anotherUser._id });
     await Issue.deleteMany({ owner: anotherUser._id });
     await Project.deleteMany({ owner: anotherUser._id });
   }
@@ -165,6 +173,16 @@ test("DevTrack Issue Management API", async (t) => {
     createdIssueId = response.body.issue._id;
 
     assert.ok(createdIssueId);
+
+    const notification = await Notification.findOne({
+      recipient: owner._id,
+      type: "issue.created",
+      resourceType: "issue",
+      resourceId: createdIssueId,
+    });
+
+    assert.ok(notification, "Issue creation notification should exist.");
+    assert.equal(notification.isRead, false);
   });
 
   await t.test("rejects invalid issue data", async () => {
@@ -306,15 +324,49 @@ test("DevTrack Issue Management API", async (t) => {
       .set("Authorization", `Bearer ${ownerToken}`)
       .send({
         title: "Updated Issue Management",
-        status: "resolved",
         priority: "high",
       });
 
     assert.equal(response.status, 200);
     assert.equal(response.body.issue.title, "Updated Issue Management");
-    assert.equal(response.body.issue.status, "resolved");
+    assert.equal(response.body.issue.status, "in-progress");
     assert.equal(response.body.issue.priority, "high");
+
+    const notification = await Notification.findOne({
+      recipient: owner._id,
+      type: "issue.updated",
+      resourceType: "issue",
+      resourceId: createdIssueId,
+    });
+
+    assert.ok(notification, "Issue update notification should exist.");
+    assert.equal(notification.isRead, false);
   });
+
+  await t.test(
+    "creates a resolution notification when issue is resolved",
+    async () => {
+      const response = await request(app)
+        .patch(`/api/issues/${createdIssueId}`)
+        .set("Authorization", `Bearer ${ownerToken}`)
+        .send({
+          status: "resolved",
+        });
+
+      assert.equal(response.status, 200);
+      assert.equal(response.body.issue.status, "resolved");
+
+      const notification = await Notification.findOne({
+        recipient: owner._id,
+        type: "issue.resolved",
+        resourceType: "issue",
+        resourceId: createdIssueId,
+      });
+
+      assert.ok(notification, "Issue resolution notification should exist.");
+      assert.equal(notification.isRead, false);
+    },
+  );
 
   await t.test("rejects an empty issue update", async () => {
     const response = await request(app)
@@ -373,6 +425,16 @@ test("DevTrack Issue Management API", async (t) => {
 
     assert.equal(response.status, 200);
     assert.equal(response.body.success, true);
+
+    const notification = await Notification.findOne({
+      recipient: owner._id,
+      type: "issue.deleted",
+      resourceType: "issue",
+      resourceId: createdIssueId,
+    });
+
+    assert.ok(notification, "Issue deletion notification should exist.");
+    assert.equal(notification.isRead, false);
   });
 
   await t.test("returns 404 when retrieving a deleted issue", async () => {

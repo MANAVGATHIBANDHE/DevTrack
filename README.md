@@ -1,69 +1,13 @@
-# DevTrack — Developer Project & Task Management System
+﻿# DevTrack 2.0
+### Developer Project, Task & Issue Management System
 
-DevTrack is a full-stack MERN application designed to help developers organize projects, manage tasks, monitor progress, and maintain a clear overview of their development work.
+DevTrack is a full-stack MERN application designed to help developers organize projects, manage tasks, track issues, and monitor their development workflow through a centralized dashboard.
 
-It provides a centralized dashboard, project management, task tracking, and secure user authentication.
+The application provides secure authentication, project and task management, issue tracking, notifications, profile management, and customizable interface preferences.
 
-## Features
+---
 
-### Authentication
-- User registration and login.
-- Password hashing using bcryptjs.
-- JWT-based authentication.
-- Protected application routes and API endpoints.
-- Authentication request rate limiting.
-
-### Dashboard
-- Overview of total projects.
-- Project status statistics: planning, active, completed, and on hold.
-- High-priority project count.
-- Recently updated projects.
-- Navigation to project and task management.
-
-### Project Management
-- Create, view, update, and delete projects.
-- Project status and priority management.
-- Due-date management.
-- Search and filtering.
-- User-specific project access.
-
-### Task Management
-- Create, view, update, and delete tasks.
-- Associate tasks with projects.
-- Task status: To Do, In Progress, and Done.
-- Priority management and due dates.
-- Search and filtering by status, priority, and project.
-- Ownership and project-assignment validation.
-
-### Validation and Security
-- Request validation using Zod.
-- Password hashing with bcryptjs.
-- JWT authentication middleware.
-- Helmet security headers.
-- CORS configuration.
-- Authentication rate limiting.
-- Centralized error handling.
-- User ownership checks for project and task operations.
-
-## Technology Stack
-
-| Layer | Technologies |
-|---|---|
-| Frontend | React 19, Vite 8 |
-| Routing | React Router |
-| HTTP client | Axios |
-| UI icons | Lucide React |
-| Backend | Node.js, Express 5 |
-| Database | MongoDB, MongoDB Atlas |
-| ODM | Mongoose |
-| Authentication | JSON Web Tokens, bcryptjs |
-| Validation | Zod |
-| Security | Helmet, CORS, express-rate-limit |
-| Logging | Morgan |
-| Testing | Node.js Test Runner, Supertest |
-| Development | Nodemon, Git, GitHub, VS Code |
-
-## Application Screenshots
+## Screenshots
 
 ### Login
 ![DevTrack Login](docs/screenshots/login.png)
@@ -74,121 +18,195 @@ It provides a centralized dashboard, project management, task tracking, and secu
 ### Dashboard
 ![DevTrack Dashboard](docs/screenshots/dashboard.png)
 
-### Project Management
+### Projects
 ![DevTrack Projects](docs/screenshots/projects.png)
 
 ### Create Project
 ![DevTrack Create Project](docs/screenshots/createProject.png)
 
-### Task Management
+### Tasks
 ![DevTrack Tasks](docs/screenshots/tasks.png)
 
-## Project Architecture
+### Issues
+![DevTrack Tasks](docs/screenshots/issues.png)
+
+### Settings
+![DevTrack Tasks](docs/screenshots/settings.png)
+
+---
+
+## Features
+
+### Authentication and Account Management
+- User registration and login.
+- Secure password hashing using bcrypt.
+- JWT-based authentication.
+- Protected application routes and API endpoints.
+- View and update profile information.
+- Change account password.
+- Manage user preferences.
+
+### Dashboard
+- Centralized overview of development activities.
+- Project statistics and status summaries.
+- Recent project information.
+- Quick access to application modules.
+
+### Project Management
+- Create, view, update, and delete projects.
+- Project status management:
+  - Planning
+  - Active
+  - On Hold
+  - Completed
+- Priority management:
+  - Low
+  - Medium
+  - High
+- Optional project due dates.
+- Search and filtering.
+- User-specific project access.
+
+### Task Management
+- Create, view, update, and delete tasks.
+- Organize tasks by project.
+- Track task status and priority.
+- Search and filter tasks.
+
+### Issue Tracking
+- Create and manage development issues.
+- View individual issues.
+- Update issue information.
+- Delete issues.
+- Track issue status and priority.
+
+### Notifications
+- View notifications.
+- Check unread notification count.
+- Mark individual notifications as read.
+- Mark all notifications as read.
+- Delete individual notifications or clear notifications.
+
+### Profile and Settings
+- Manage profile information.
+- Change password.
+- Configure application preferences.
+- Light, dark, and system theme preferences.
+- Notification preferences.
+
+### Interface and Security
+- Responsive application layout.
+- Shared navigation and layout components.
+- Theme-aware interface.
+- Form validation.
+- Protected backend routes.
+- Request rate limiting for authentication.
+- HTTP security headers using Helmet.
+- CORS configuration.
+- Centralized error handling.
+
+---
+
+## Technology Stack
+
+### Frontend
+| Technology | Purpose |
+|---|---|
+| React 19 | User interface |
+| Vite 8 | Development server and build tooling |
+| React Router 7 | Client-side routing |
+| Axios | HTTP requests |
+| Lucide React | Icons |
+| CSS | Styling and responsive layouts |
+
+### Backend
+| Technology | Purpose |
+|---|---|
+| Node.js | JavaScript runtime |
+| Express 5 | REST API |
+| MongoDB | Database |
+| Mongoose | Object data modeling |
+| JSON Web Token | Authentication |
+| bcryptjs | Password hashing |
+| Zod | Request validation |
+| Helmet | HTTP security headers |
+| CORS | Cross-origin configuration |
+| Morgan | HTTP request logging |
+| express-rate-limit | Request rate limiting |
+
+### Testing
+| Technology | Purpose |
+|---|---|
+| Node.js Test Runner | Backend automated tests |
+| Supertest | HTTP endpoint testing |
+| MongoDB test database | Isolated test data |
+
+---
+
+## Project Structure
 
 ```text
 DevTrack/
-│
-├── client/
-│   ├── public/
-│   ├── src/
-│   │   ├── assets/
-│   │   ├── components/
-│   │   ├── context/
-│   │   ├── pages/
-│   │   │   ├── Dashboard.jsx
-│   │   │   ├── Login.jsx
-│   │   │   ├── Register.jsx
-│   │   │   ├── Projects.jsx
-│   │   │   └── Tasks.jsx
-│   │   ├── routes/
-│   │   │   └── ProtectedRoute.jsx
-│   │   ├── services/
-│   │   │   ├── api.js
-│   │   │   ├── projectService.js
-│   │   │   └── taskService.js
-│   │   ├── App.jsx
-│   │   ├── App.css
-│   │   └── index.css
-│   ├── .env.example
-│   └── package.json
-│
-├── server/
-│   ├── src/
-│   │   ├── config/
-│   │   ├── controllers/
-│   │   ├── middleware/
-│   │   ├── models/
-│   │   ├── routes/
-│   │   ├── validators/
-│   │   ├── app.js
-│   │   └── server.js
-│   ├── tests/
-│   │   ├── auth.test.js
-│   │   ├── project.test.js
-│   │   └── task.test.js
-│   ├── .env.example
-│   └── package.json
-│
-├── docs/
-│   └── screenshots/
-│
-├── .gitignore
-└── README.md
+|
+|-- client/
+|   |-- public/
+|   |-- src/
+|   |   |-- assets/
+|   |   |-- components/
+|   |   |   |-- layout/
+|   |   |-- context/
+|   |   |-- pages/
+|   |   |-- routes/
+|   |   |-- services/
+|   |   |-- styles/
+|   |   |-- App.jsx
+|   |   |-- App.css
+|   |   |-- index.css
+|   |   `-- main.jsx
+|   |-- .env.example
+|   |-- package.json
+|   `-- index.html
+|
+|-- server/
+|   |-- src/
+|   |   |-- config/
+|   |   |-- controllers/
+|   |   |-- middleware/
+|   |   |-- models/
+|   |   |-- routes/
+|   |   |-- validators/
+|   |   |-- app.js
+|   |   `-- server.js
+|   |-- .env.example
+|   `-- package.json
+|
+|-- docs/
+|   `-- screenshots/
+|       |-- login.png
+|       |-- register.png
+|       |-- dashboard.png
+|       |-- projects.png
+|       |-- createProject.png
+|       `-- tasks.png
+|
+|-- .gitignore
+`-- README.md
 ```
 
-## API Documentation
+---
 
-The backend exposes REST API endpoints under `/api`.
+## Prerequisites
 
-### Health Check
-
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/health` | Check API and database health |
-
-### Authentication
-
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/auth/register` | Register a user |
-| POST | `/api/auth/login` | Authenticate a user |
-| GET | `/api/auth/me` | Retrieve authenticated user details |
-
-### Projects
-
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/projects` | Create a project |
-| GET | `/api/projects` | Retrieve projects |
-| GET | `/api/projects/:projectId` | Retrieve a project |
-| PATCH | `/api/projects/:projectId` | Update a project |
-| DELETE | `/api/projects/:projectId` | Delete a project |
-| GET | `/api/projects/dashboard/stats` | Retrieve dashboard statistics |
-
-### Tasks
-
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/tasks` | Create a task |
-| GET | `/api/tasks` | Retrieve tasks |
-| GET | `/api/tasks/:taskId` | Retrieve a task |
-| PATCH | `/api/tasks/:taskId` | Update a task |
-| DELETE | `/api/tasks/:taskId` | Delete a task |
-
-Protected endpoints require a valid JWT in the request's `Authorization` header:
-
-```text
-Authorization: Bearer <token>
-```
-
-## Installation and Setup
-
-### Prerequisites
+Install the following before running the application:
 
 - Node.js and npm.
-- MongoDB local installation or MongoDB Atlas account.
+- MongoDB, either through MongoDB Atlas or a local MongoDB installation.
 - Git.
-- Visual Studio Code.
+- A code editor such as Visual Studio Code.
+
+---
+
+## Installation and Setup
 
 ### 1. Clone the repository
 
@@ -209,13 +227,11 @@ npm --prefix server install
 npm --prefix client install
 ```
 
-### 4. Configure backend environment variables
+### 4. Configure the backend environment
 
-Create `server/.env` using `server/.env.example` as a template.
+Create a `.env` file inside the `server` directory.
 
-Configure your own database connection and a strong, unique JWT secret.
-
-Example:
+Use `server/.env.example` as the reference:
 
 ```env
 PORT=5000
@@ -224,19 +240,21 @@ CLIENT_URL=http://localhost:5173
 MONGODB_URI=mongodb://127.0.0.1:27017/devtrack
 MONGODB_TEST_URI=mongodb://127.0.0.1:27017/devtrack_test
 
-JWT_SECRET=your_own_secure_random_secret
+JWT_SECRET=replace_with_a_long_random_secret
 JWT_EXPIRES_IN=1h
 
 NODE_ENV=development
 ```
 
-Replace the example database configuration with your own MongoDB connection details when using MongoDB Atlas.
+Update the MongoDB connection strings according to your local MongoDB installation or MongoDB Atlas configuration.
 
-Never commit real environment files or credentials.
+Use a strong, private JWT secret. Never commit real credentials or environment files to GitHub.
 
-### 5. Configure frontend environment variables
+### 5. Configure the frontend environment
 
-Create `client/.env` using `client/.env.example`:
+Create a `.env` file inside the `client` directory.
+
+Use `client/.env.example` as the reference:
 
 ```env
 VITE_API_URL=http://localhost:5000/api
@@ -244,13 +262,17 @@ VITE_API_URL=http://localhost:5000/api
 
 ### 6. Start the backend
 
+Open a terminal in the project root:
+
 ```bash
 npm --prefix server run dev
 ```
 
-Backend default address:
+The backend API runs at:
 
-`http://localhost:5000`
+```text
+http://localhost:5000
+```
 
 ### 7. Start the frontend
 
@@ -260,102 +282,168 @@ Open another terminal in the project root:
 npm --prefix client run dev
 ```
 
-Frontend default address:
+Open the frontend in your browser:
 
-`http://localhost:5173`
+```text
+http://localhost:5173
+```
 
-### 8. Run automated tests
+---
+
+## API Documentation
+
+Base URL:
+
+```text
+http://localhost:5000/api
+```
+
+### Health Check
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/health` | Check API and database health |
+
+### Authentication and Profile
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/auth/register` | Register a new user |
+| POST | `/auth/login` | Authenticate a user |
+| GET | `/auth/me` | Get current authenticated user |
+| PATCH | `/auth/profile` | Update profile |
+| PATCH | `/auth/password` | Change password |
+| PATCH | `/auth/preferences` | Update user preferences |
+
+### Projects
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/projects` | Create a project |
+| GET | `/projects` | Get projects |
+| GET | `/projects/dashboard/stats` | Get dashboard statistics |
+| GET | `/projects/:projectId` | Get a project |
+| PATCH | `/projects/:projectId` | Update a project |
+| DELETE | `/projects/:projectId` | Delete a project |
+
+### Tasks
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/tasks` | Create a task |
+| GET | `/tasks` | Get tasks |
+| GET | `/tasks/:taskId` | Get a task |
+| PATCH | `/tasks/:taskId` | Update a task |
+| DELETE | `/tasks/:taskId` | Delete a task |
+
+### Issues
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/issues` | Create an issue |
+| GET | `/issues` | Get issues |
+| GET | `/issues/:issueId` | Get an issue |
+| PATCH | `/issues/:issueId` | Update an issue |
+| DELETE | `/issues/:issueId` | Delete an issue |
+
+### Notifications
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/notifications` | Get notifications |
+| GET | `/notifications/unread-count` | Get unread notification count |
+| PATCH | `/notifications/read-all` | Mark all notifications as read |
+| PATCH | `/notifications/:notificationId/read` | Mark a notification as read |
+| DELETE | `/notifications/:notificationId` | Delete a notification |
+| DELETE | `/notifications` | Delete all notifications |
+
+**Note:** All project, task, issue, notification, and protected account endpoints require authentication. Authentication endpoints are subject to rate limiting.
+
+---
+
+## Automated Testing
+
+The backend uses the built-in Node.js test runner and Supertest.
+
+Run the complete backend test suite:
 
 ```bash
 npm --prefix server test
 ```
 
-The automated test suite uses the separate `devtrack_test` database. Configure `MONGODB_TEST_URI` accordingly. Do not point the test database configuration at a production database.
+The current verified test result:
 
-### 9. Build the frontend
+| Result | Count |
+|---|---:|
+| Total tests | 120 |
+| Passed | 120 |
+| Failed | 0 |
+
+The test suite covers authentication, profile and preferences, projects, tasks, issues, notifications, validation, and access control.
+
+### Test Database Configuration
+
+Configure `MONGODB_TEST_URI` to use a separate test database.
+
+Example:
+
+```env
+MONGODB_TEST_URI=mongodb://127.0.0.1:27017/devtrack_test
+```
+
+Do not point the automated test suite at a production database or a database containing important personal data.
+
+---
+
+## Production Build
+
+To create a production frontend build:
 
 ```bash
 npm --prefix client run build
 ```
 
-## Testing and Verification
+To preview the production build locally:
 
-The backend automated test suite currently contains **52 passing tests**.
-
-| Test area | Coverage |
-|---|---|
-| Authentication | Registration, login, invalid credentials, JWT protection |
-| Projects | CRUD operations, validation, search, filtering, ownership |
-| Dashboard | Statistics, empty-user results, authentication |
-| Tasks | CRUD operations, validation, filtering, project assignment, ownership |
-
-Latest verified result:
-
-```text
-tests 52
-pass 52
-fail 0
-cancelled 0
-skipped 0
+```bash
+npm --prefix client run preview
 ```
 
-Tests use Supertest and the Node.js built-in test runner.
+The production frontend files are generated in:
 
-## AI-Assisted Development — Code0
+```text
+client/dist/
+```
 
-The Code0 VS Code extension was used as a development-support tool for reviewing the application and identifying potential improvements.
+---
 
-Four review activities were performed:
+## Environment and Security Notes
 
-| Activity | Purpose |
-|---|---|
-| Architecture analysis | Review application structure and separation of responsibilities |
-| Frontend analysis | Review React components, application structure, and frontend implementation |
-| Backend security analysis | Review authentication, validation, and security considerations |
-| Test coverage review | Examine automated test coverage and identify potential gaps |
+- Real `.env` files are excluded through `.gitignore`.
+- `.env.example` files are provided as configuration references.
+- Passwords are hashed before storage.
+- JWT authentication protects private application resources.
+- Authentication requests are rate-limited.
+- Helmet provides additional HTTP security headers.
+- CORS is configured through the backend environment.
+- Users should only access their own protected resources.
+- Never publish database credentials, JWT secrets, or other private configuration.
 
-Review reports are available in the project root:
+---
 
-- `analysis_summary.md`
-- `frontend_analysis.md`
-- `security_analysis.md`
-- `test_coverage_review.md`
+## Future Enhancements
 
-AI-generated recommendations were treated as suggestions rather than automatically accepted changes. Findings were considered against the actual implementation and manually verified where possible, including running the automated test suite and checking application functionality.
+Potential areas for future development include:
 
-### Example Code0 Tasks
+- Advanced project analytics and reporting.
+- Improved task and issue workflows.
+- Additional dashboard visualizations.
+- Team collaboration and role-based access.
+- Project activity history.
+- Deployment and continuous integration.
+- Expanded frontend automated testing.
 
-1. Analyze the application architecture and identify opportunities to improve separation of concerns.
-2. Review the React frontend for component organization, maintainability, and potential issues.
-3. Review backend authentication, authorization, validation, and security practices.
-4. Analyze the automated API tests and identify missing test scenarios.
-
-### Development Experience with AI
-
-Code0 supported the development process by providing code reviews, highlighting potential risks, and helping identify areas for improvement.
-
-The development process also involved manually implementing features, debugging API and frontend behavior, reviewing generated suggestions, and independently verifying functionality through automated tests.
-
-AI assistance was used as a development aid; implementation decisions and verification remained part of the development process.
-
-## Known Limitations and Future Improvements
-
-- Issue tracking is not implemented yet; it is planned as a future module.
-- Notification functionality is not fully implemented.
-- JWT tokens are currently stored in browser `localStorage`. This introduces additional exposure in the event of cross-site scripting (XSS); a more hardened production authentication design should be considered.
-- Production deployment and hosting configuration are not included.
-- Additional end-to-end testing and production-scale performance testing are future improvements.
-- The current implementation is intended as a functional project-management application, not a fully featured enterprise project-management platform.
-
-## Future Scope
-
-- Issue and bug tracking.
-- Team collaboration and role-based access control.
-- Real-time notifications.
-- Activity history and audit logs.
-- Enhanced analytics and reporting.
-- Secure production deployment.
-- Additional automated frontend and end-to-end tests.
+---
 
 ## Author
 
@@ -363,6 +451,10 @@ AI assistance was used as a development aid; implementation decisions and verifi
 
 GitHub: [MANAVGATHIBANDHE](https://github.com/MANAVGATHIBANDHE)
 
+Repository: [DevTrack](https://github.com/MANAVGATHIBANDHE/DevTrack)
+
 ---
 
-*DevTrack — Organize projects. Track tasks. Build better.*
+## License
+
+This project is developed as a software engineering portfolio and assessment project.

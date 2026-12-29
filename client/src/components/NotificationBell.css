@@ -1,0 +1,37 @@
+
+/* =========================================
+   DEVTRACK 2.0 - NOTIFICATION BELL
+========================================= */
+
+.notification-button {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.notification-count-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: 2px solid var(--bg-surface);
+  border-radius: var(--radius-full);
+
+  background-color: var(--color-danger);
+  color: #ffffff;
+
+  font-size: 10px;
+  font-weight: var(--font-weight-bold, 700);
+  line-height: 1;
+  white-space: nowrap;
+
+  pointer-events: none;
+  user-select: none;
+}

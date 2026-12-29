@@ -1,5 +1,40 @@
 import mongoose from "mongoose";
 
+const preferencesSchema = new mongoose.Schema(
+  {
+    theme: {
+      type: String,
+      enum: ["system", "light", "dark"],
+      default: "system",
+    },
+
+    notifications: {
+      enabled: {
+        type: Boolean,
+        default: true,
+      },
+
+      projects: {
+        type: Boolean,
+        default: true,
+      },
+
+      tasks: {
+        type: Boolean,
+        default: true,
+      },
+
+      issues: {
+        type: Boolean,
+        default: true,
+      },
+    },
+  },
+  {
+    _id: false,
+  },
+);
+
 const userSchema = new mongoose.Schema(
   {
     name: {
@@ -29,6 +64,11 @@ const userSchema = new mongoose.Schema(
       type: String,
       enum: ["user", "admin"],
       default: "user",
+    },
+
+    preferences: {
+      type: preferencesSchema,
+      default: () => ({}),
     },
   },
   {

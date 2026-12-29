@@ -8,6 +8,7 @@ import request from "supertest";
 import User from "../src/models/User.js";
 import Project from "../src/models/Project.js";
 import Task from "../src/models/Task.js";
+import Notification from "../src/models/Notification.js";
 
 let app;
 let owner;
@@ -51,6 +52,7 @@ before(async () => {
   await User.init();
   await Project.init();
   await Task.init();
+  await Notification.init();
 
   // Remove only data belonging to these dedicated test accounts.
   const existingUsers = await User.find({
@@ -58,6 +60,10 @@ before(async () => {
   }).select("_id");
 
   const existingIds = existingUsers.map((user) => user._id);
+
+  await Notification.deleteMany({
+    recipient: { $in: existingIds },
+  });
 
   await Task.deleteMany({
     owner: { $in: existingIds },
@@ -111,11 +117,13 @@ before(async () => {
 
 after(async () => {
   if (owner?._id) {
+    await Notification.deleteMany({ recipient: owner._id });
     await Task.deleteMany({ owner: owner._id });
     await Project.deleteMany({ owner: owner._id });
   }
 
   if (anotherUser?._id) {
+    await Notification.deleteMany({ recipient: anotherUser._id });
     await Task.deleteMany({ owner: anotherUser._id });
     await Project.deleteMany({ owner: anotherUser._id });
   }
@@ -165,6 +173,17 @@ test("DevTrack Task Management API", async (t) => {
     createdTaskId = response.body.task._id;
 
     assert.ok(createdTaskId);
+
+    const notification = await Notification.findOne({
+      recipient: owner._id,
+      type: "task.created",
+      resourceType: "task",
+      resourceId: createdTaskId,
+    });
+
+    assert.ok(notification, "Task creation notification should exist.");
+    assert.equal(notification.isRead, false);
+    assert.equal(notification.title, "Task created");
   });
 
   await t.test("rejects invalid task data", async () => {
@@ -296,13 +315,47 @@ test("DevTrack Task Management API", async (t) => {
       .set("Authorization", `Bearer ${ownerToken}`)
       .send({
         title: "Updated Task Management",
-        status: "done",
       });
 
     assert.equal(response.status, 200);
     assert.equal(response.body.task.title, "Updated Task Management");
-    assert.equal(response.body.task.status, "done");
+    assert.equal(response.body.task.status, "in-progress");
+
+    const notification = await Notification.findOne({
+      recipient: owner._id,
+      type: "task.updated",
+      resourceType: "task",
+      resourceId: createdTaskId,
+    });
+
+    assert.ok(notification, "Task update notification should exist.");
+    assert.equal(notification.isRead, false);
   });
+
+  await t.test(
+    "creates a completion notification when task is completed",
+    async () => {
+      const response = await request(app)
+        .patch(`/api/tasks/${createdTaskId}`)
+        .set("Authorization", `Bearer ${ownerToken}`)
+        .send({
+          status: "done",
+        });
+
+      assert.equal(response.status, 200);
+      assert.equal(response.body.task.status, "done");
+
+      const notification = await Notification.findOne({
+        recipient: owner._id,
+        type: "task.completed",
+        resourceType: "task",
+        resourceId: createdTaskId,
+      });
+
+      assert.ok(notification, "Task completion notification should exist.");
+      assert.equal(notification.isRead, false);
+    },
+  );
 
   await t.test("rejects an empty task update", async () => {
     const response = await request(app)
@@ -361,6 +414,16 @@ test("DevTrack Task Management API", async (t) => {
 
     assert.equal(response.status, 200);
     assert.equal(response.body.success, true);
+
+    const notification = await Notification.findOne({
+      recipient: owner._id,
+      type: "task.deleted",
+      resourceType: "task",
+      resourceId: createdTaskId,
+    });
+
+    assert.ok(notification, "Task deletion notification should exist.");
+    assert.equal(notification.isRead, false);
   });
 
   await t.test("returns 404 when retrieving a deleted task", async () => {

@@ -1,11 +1,14 @@
-
 /* =========================================
-   DEVTRACK PROJECTS PAGE
+   DEVTRACK 2.0 - PROJECTS PAGE
 ========================================= */
 
 .projects-content {
   padding-bottom: 55px;
 }
+
+/* -----------------------------------------
+   WELCOME BANNER
+----------------------------------------- */
 
 .projects-welcome {
   display: flex;
@@ -13,7 +16,8 @@
   align-items: center;
   justify-content: space-between;
   padding: 30px 36px;
-  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-lg);
   color: #ffffff;
   background: linear-gradient(120deg, #242d54, #5147b9);
 }
@@ -22,6 +26,7 @@
   margin: 12px 0 8px;
   font-size: 25px;
   letter-spacing: -0.7px;
+  color: #ffffff;
 }
 
 .projects-welcome p {
@@ -37,6 +42,10 @@
   color: #d4d2ff;
 }
 
+/* -----------------------------------------
+   TOOLBAR
+----------------------------------------- */
+
 .projects-toolbar {
   display: flex;
   align-items: center;
@@ -47,13 +56,13 @@
 
 .projects-toolbar h2 {
   margin: 0;
-  color: #202b40;
+  color: var(--text-primary);
   font-size: 19px;
 }
 
 .projects-toolbar p {
   margin: 6px 0 0;
-  color: #8993a7;
+  color: var(--text-muted);
   font-size: 12px;
 }
 
@@ -65,17 +74,21 @@
   gap: 8px;
   padding: 0 17px;
   border: none;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   color: #ffffff;
-  background: linear-gradient(135deg, #6366f1, #4f46e5);
+  background: var(--color-primary);
   box-shadow: 0 5px 13px rgba(79, 70, 229, 0.16);
   font-size: 12px;
-  font-weight: 700;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  font-weight: var(--font-weight-bold, 700);
+  transition:
+    transform var(--transition-fast),
+    background-color var(--transition-fast),
+    box-shadow var(--transition-fast);
 }
 
 .project-primary-button:hover:not(:disabled) {
   transform: translateY(-1px);
+  background: var(--color-primary-hover);
   box-shadow: 0 8px 18px rgba(79, 70, 229, 0.23);
 }
 
@@ -84,7 +97,9 @@
   opacity: 0.65;
 }
 
-/* Search and filters */
+/* -----------------------------------------
+   SEARCH AND FILTERS
+----------------------------------------- */
 
 .projects-filters {
   display: flex;
@@ -101,15 +116,18 @@
   align-items: center;
   gap: 10px;
   padding: 0 13px;
-  border: 1px solid #e4e8f0;
-  border-radius: 8px;
-  color: #929bad;
-  background: #ffffff;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  background: var(--bg-input);
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
 }
 
 .project-search:focus-within {
-  border-color: #818cf8;
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.08);
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 .project-search input {
@@ -117,7 +135,7 @@
   min-width: 0;
   border: none;
   outline: none;
-  color: #273248;
+  color: var(--text-primary);
   background: transparent;
   font-size: 12px;
 }
@@ -127,26 +145,30 @@
 }
 
 .project-search input::placeholder {
-  color: #a7afbf;
+  color: var(--text-muted);
 }
 
 .projects-filters > select {
   min-width: 145px;
   min-height: 43px;
   padding: 0 12px;
-  border: 1px solid #e4e8f0;
-  border-radius: 8px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
   outline: none;
-  color: #566176;
-  background: #ffffff;
+  color: var(--text-secondary);
+  background: var(--bg-input);
   font-size: 12px;
+  cursor: pointer;
 }
 
 .projects-filters > select:focus {
-  border-color: #818cf8;
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
-/* Project cards */
+/* -----------------------------------------
+   PROJECT CARDS
+----------------------------------------- */
 
 .projects-grid {
   display: grid;
@@ -160,19 +182,21 @@
   min-height: 255px;
   flex-direction: column;
   padding: 21px;
-  border: 1px solid #e9ecf3;
-  border-radius: 12px;
-  background: #ffffff;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  box-shadow: var(--card-shadow);
   transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease,
-    border-color 0.2s ease;
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast),
+    border-color var(--transition-fast),
+    background-color var(--transition-fast);
 }
 
 .project-card:hover {
   transform: translateY(-3px);
-  border-color: #dcdcfb;
-  box-shadow: 0 10px 28px rgba(30, 41, 59, 0.07);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-md);
 }
 
 .project-card-top {
@@ -186,9 +210,9 @@
   width: 42px;
   height: 42px;
   place-items: center;
-  border-radius: 10px;
-  color: #6657dc;
-  background: #f0edff;
+  border-radius: var(--radius-md);
+  color: var(--status-info-text);
+  background: var(--status-info-bg);
 }
 
 .project-card-actions {
@@ -202,20 +226,23 @@
   height: 34px;
   place-items: center;
   border: none;
-  border-radius: 7px;
-  color: #8993a7;
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
   background: transparent;
-  transition: color 0.2s ease, background 0.2s ease;
+  cursor: pointer;
+  transition:
+    color var(--transition-fast),
+    background-color var(--transition-fast);
 }
 
 .project-card-actions button:hover {
-  color: #5145d9;
-  background: #f0efff;
+  color: var(--link-color);
+  background: var(--interactive-hover);
 }
 
 .project-card-actions .project-delete-button:hover {
-  color: #dc5656;
-  background: #fff1f1;
+  color: var(--status-danger-text);
+  background: var(--status-danger-bg);
 }
 
 .project-card-actions button:disabled {
@@ -226,9 +253,9 @@
 .project-card h3 {
   overflow-wrap: anywhere;
   margin: 19px 0 8px;
-  color: #273248;
+  color: var(--text-primary);
   font-size: 15px;
-  font-weight: 700;
+  font-weight: var(--font-weight-bold, 700);
 }
 
 .project-description {
@@ -236,13 +263,17 @@
   min-height: 38px;
   overflow: hidden;
   margin: 0 0 16px;
-  color: #8993a7;
+  color: var(--text-secondary);
   font-size: 11px;
   line-height: 1.7;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
 }
+
+/* -----------------------------------------
+   PROJECT STATUS AND PRIORITY BADGES
+----------------------------------------- */
 
 .project-badges {
   display: flex;
@@ -257,45 +288,49 @@
   align-items: center;
   min-height: 25px;
   padding: 0 9px;
-  border-radius: 5px;
+  border-radius: var(--radius-sm);
   font-size: 10px;
-  font-weight: 700;
+  font-weight: var(--font-weight-bold, 700);
 }
 
 .status-planning {
-  color: #6b61d8;
-  background: #f0efff;
+  color: var(--sidebar-active-text);
+  background: var(--sidebar-active-bg);
 }
 
 .status-active {
-  color: #23845d;
-  background: #e9f8f0;
+  color: var(--status-success-text);
+  background: var(--status-success-bg);
 }
 
 .status-on-hold {
-  color: #b7791f;
-  background: #fff7e7;
+  color: var(--status-warning-text);
+  background: var(--status-warning-bg);
 }
 
 .status-completed {
-  color: #2873bb;
-  background: #eaf4ff;
+  color: var(--status-info-text);
+  background: var(--status-info-bg);
 }
 
 .priority-low {
-  color: #43815d;
-  background: #edf8f0;
+  color: var(--status-success-text);
+  background: var(--status-success-bg);
 }
 
 .priority-medium {
-  color: #ad7927;
-  background: #fff7e7;
+  color: var(--status-warning-text);
+  background: var(--status-warning-bg);
 }
 
 .priority-high {
-  color: #c34d4d;
-  background: #fff0f0;
+  color: var(--status-danger-text);
+  background: var(--status-danger-bg);
 }
+
+/* -----------------------------------------
+   PROJECT CARD FOOTER
+----------------------------------------- */
 
 .project-card-footer {
   display: flex;
@@ -303,8 +338,8 @@
   justify-content: space-between;
   margin-top: 18px;
   padding-top: 13px;
-  border-top: 1px solid #f0f1f5;
-  color: #929bad;
+  border-top: 1px solid var(--border-default);
+  color: var(--text-muted);
   font-size: 10px;
 }
 
@@ -314,7 +349,9 @@
   gap: 7px;
 }
 
-/* Loading, error and empty states */
+/* -----------------------------------------
+   LOADING, ERROR AND EMPTY STATES
+----------------------------------------- */
 
 .projects-state,
 .projects-empty {
@@ -325,22 +362,22 @@
   justify-content: center;
   gap: 12px;
   padding: 35px;
-  border: 1px solid #e9ecf3;
-  border-radius: 12px;
-  background: #ffffff;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
   text-align: center;
 }
 
 .projects-state p,
 .projects-empty p {
   margin: 0;
-  color: #8993a7;
+  color: var(--text-secondary);
   font-size: 12px;
 }
 
 .projects-empty h3 {
   margin: 5px 0 0;
-  color: #273248;
+  color: var(--text-primary);
   font-size: 16px;
 }
 
@@ -349,12 +386,13 @@
   width: 60px;
   height: 60px;
   place-items: center;
-  border-radius: 16px;
-  color: #6657dc;
-  background: #f0edff;
+  border-radius: var(--radius-lg);
+  color: var(--status-info-text);
+  background: var(--status-info-bg);
 }
 
 .projects-loader {
+  color: var(--color-primary);
   animation: projects-spin 0.9s linear infinite;
 }
 
@@ -371,10 +409,10 @@
   gap: 12px;
   margin-bottom: 18px;
   padding: 12px 15px;
-  border: 1px solid #fecaca;
-  border-radius: 8px;
-  color: #b91c1c;
-  background: #fef2f2;
+  border: 1px solid var(--status-danger-text);
+  border-radius: var(--radius-sm);
+  color: var(--status-danger-text);
+  background: var(--status-danger-bg);
   font-size: 12px;
   line-height: 1.5;
 }
@@ -382,26 +420,33 @@
 .projects-error button {
   flex-shrink: 0;
   padding: 6px 11px;
-  border: 1px solid #fecaca;
-  border-radius: 6px;
-  color: #b91c1c;
-  background: #ffffff;
+  border: 1px solid var(--status-danger-text);
+  border-radius: var(--radius-sm);
+  color: var(--status-danger-text);
+  background: var(--bg-surface);
   font-size: 11px;
-  font-weight: 700;
+  font-weight: var(--font-weight-bold, 700);
+  cursor: pointer;
 }
 
-/* Create and edit modal */
+.projects-error button:hover {
+  background: var(--status-danger-bg);
+}
+
+/* -----------------------------------------
+   CREATE AND EDIT MODAL
+----------------------------------------- */
 
 .project-modal-overlay {
   position: fixed;
   inset: 0;
-  z-index: 50;
+  z-index: var(--z-modal, 60);
   display: flex;
   align-items: center;
   justify-content: center;
   overflow-y: auto;
   padding: 25px;
-  background: rgba(15, 23, 42, 0.55);
+  background: var(--bg-overlay);
   backdrop-filter: blur(3px);
 }
 
@@ -411,10 +456,11 @@
   max-height: calc(100vh - 50px);
   overflow-y: auto;
   padding: 27px;
-  border: 1px solid #e9ecf3;
-  border-radius: 14px;
-  background: #ffffff;
-  box-shadow: 0 25px 70px rgba(15, 23, 42, 0.2);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface-elevated);
+  color: var(--text-primary);
+  box-shadow: var(--modal-shadow);
 }
 
 .project-modal-header {
@@ -425,15 +471,15 @@
 }
 
 .project-modal-eyebrow {
-  color: #6366f1;
+  color: var(--color-primary);
   font-size: 10px;
-  font-weight: 800;
+  font-weight: var(--font-weight-extrabold, 800);
   letter-spacing: 1.3px;
 }
 
 .project-modal-header h2 {
   margin: 8px 0 0;
-  color: #202b40;
+  color: var(--text-primary);
   font-size: 22px;
 }
 
@@ -443,14 +489,18 @@
   height: 36px;
   place-items: center;
   border: none;
-  border-radius: 8px;
-  color: #7b8498;
-  background: #f7f8fc;
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  background: var(--bg-surface-secondary);
+  cursor: pointer;
+  transition:
+    color var(--transition-fast),
+    background-color var(--transition-fast);
 }
 
 .project-modal-close:hover {
-  color: #dc5656;
-  background: #fff1f1;
+  color: var(--status-danger-text);
+  background: var(--status-danger-bg);
 }
 
 .project-modal-close:disabled {
@@ -466,23 +516,26 @@
 }
 
 .project-form-field label {
-  color: #303a50;
+  color: var(--text-primary);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: var(--font-weight-bold, 700);
 }
 
 .project-form-field input,
 .project-form-field textarea,
 .project-form-field select {
   width: 100%;
-  min-height: 44px;
+  min-height: var(--input-height, 44px);
   padding: 10px 12px;
-  border: 1px solid #e0e5ef;
-  border-radius: 8px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
   outline: none;
-  color: #273248;
-  background: #ffffff;
+  color: var(--text-primary);
+  background: var(--bg-input);
   font-size: 12px;
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
 }
 
 .project-form-field textarea {
@@ -491,11 +544,24 @@
   line-height: 1.6;
 }
 
+.project-form-field input::placeholder,
+.project-form-field textarea::placeholder {
+  color: var(--text-muted);
+}
+
 .project-form-field input:focus,
 .project-form-field textarea:focus,
 .project-form-field select:focus {
-  border-color: #818cf8;
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.08);
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.project-form-field input:disabled,
+.project-form-field textarea:disabled,
+.project-form-field select:disabled {
+  background: var(--bg-disabled);
+  color: var(--text-disabled);
+  cursor: not-allowed;
 }
 
 .project-form-row {
@@ -503,6 +569,10 @@
   grid-template-columns: 1fr 1fr;
   gap: 14px;
 }
+
+/* -----------------------------------------
+   MODAL ACTIONS
+----------------------------------------- */
 
 .project-modal-actions {
   display: flex;
@@ -514,16 +584,23 @@
 .project-cancel-button {
   min-height: 43px;
   padding: 0 17px;
-  border: 1px solid #e0e5ef;
-  border-radius: 8px;
-  color: #68748a;
-  background: #ffffff;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  background: var(--bg-surface);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: var(--font-weight-bold, 700);
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
 }
 
 .project-cancel-button:hover {
-  background: #f7f8fc;
+  border-color: var(--border-strong);
+  background: var(--bg-surface-hover);
+  color: var(--text-primary);
 }
 
 .project-cancel-button:disabled {
@@ -531,7 +608,9 @@
   opacity: 0.6;
 }
 
-/* Responsive design */
+/* -----------------------------------------
+   RESPONSIVE DESIGN
+----------------------------------------- */
 
 @media (max-width: 1100px) {
   .projects-grid {

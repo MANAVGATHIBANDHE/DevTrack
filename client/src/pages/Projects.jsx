@@ -1,12 +1,7 @@
-import { useCallback, useEffect, useState } from "react";
-import { NavLink, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+
 import {
-  LayoutDashboard,
   FolderKanban,
-  CircleCheck,
-  Bug,
-  Settings,
-  LogOut,
   Plus,
   Search,
   Pencil,
@@ -15,7 +10,6 @@ import {
   X,
   ArrowUpRight,
   LoaderCircle,
-  Bell,
 } from "lucide-react";
 
 import { useAuth } from "../context/AuthContext";
@@ -38,15 +32,17 @@ const statusLabels = {
 };
 
 const Projects = () => {
-  const { user, logout } = useAuth();
-  const navigate = useNavigate();
+  const { user } = useAuth();
 
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [priorityFilter, setPriorityFilter] = useState("");
+
+  const [refreshKey, setRefreshKey] = useState(0);
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editingProject, setEditingProject] = useState(null);
@@ -56,46 +52,34 @@ const Projects = () => {
 
   const [deletingId, setDeletingId] = useState(null);
 
-  const firstName = user?.name?.trim().split(/\s+/)[0] || "Developer";
+  const firstName = user?.name?.trim()?.split(/\s+/)[0] || "Developer";
 
-  const loadProjects = useCallback(async () => {
-    try {
-      const filters = {};
-
-      if (search.trim()) filters.search = search.trim();
-      if (statusFilter) filters.status = statusFilter;
-      if (priorityFilter) filters.priority = priorityFilter;
-
-      const response = await projectService.getProjects(filters);
-
-      setProjects(response.projects || []);
-      setError("");
-    } catch (err) {
-      setError(
-        err.response?.data?.message ||
-          "Unable to load projects. Please try again.",
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, [search, statusFilter, priorityFilter]);
-
+  // Fetch projects when filters or refresh key change.
   useEffect(() => {
     let cancelled = false;
 
-    const filters = {};
-
-    if (search.trim()) filters.search = search.trim();
-    if (statusFilter) filters.status = statusFilter;
-    if (priorityFilter) filters.priority = priorityFilter;
-
     const fetchProjects = async () => {
       try {
+        setError("");
+
+        const filters = {};
+
+        if (search.trim()) {
+          filters.search = search.trim();
+        }
+
+        if (statusFilter) {
+          filters.status = statusFilter;
+        }
+
+        if (priorityFilter) {
+          filters.priority = priorityFilter;
+        }
+
         const response = await projectService.getProjects(filters);
 
         if (!cancelled) {
           setProjects(response.projects || []);
-          setError("");
         }
       } catch (err) {
         if (!cancelled) {
@@ -116,13 +100,15 @@ const Projects = () => {
     return () => {
       cancelled = true;
     };
-  }, [search, statusFilter, priorityFilter]);
+  }, [search, statusFilter, priorityFilter, refreshKey]);
 
-  const handleLogout = () => {
-    logout();
-    navigate("/login", { replace: true });
+  // Retry loading projects.
+  const handleRefresh = () => {
+    setLoading(true);
+    setRefreshKey((current) => current + 1);
   };
 
+  // Open create dialog.
   const openCreateModal = () => {
     setEditingProject(null);
     setForm(initialForm);
@@ -130,6 +116,7 @@ const Projects = () => {
     setModalOpen(true);
   };
 
+  // Open edit dialog.
   const openEditModal = (project) => {
     setEditingProject(project);
 
@@ -147,6 +134,7 @@ const Projects = () => {
     setModalOpen(true);
   };
 
+  // Close dialog.
   const closeModal = () => {
     if (saving) return;
 
@@ -156,6 +144,7 @@ const Projects = () => {
     setFormError("");
   };
 
+  // Handle form changes.
   const handleFormChange = (event) => {
     const { name, value } = event.target;
 
@@ -165,6 +154,7 @@ const Projects = () => {
     }));
   };
 
+  // Create or update project.
   const handleSubmit = async (event) => {
     event.preventDefault();
     setFormError("");
@@ -194,8 +184,11 @@ const Projects = () => {
       setModalOpen(false);
       setEditingProject(null);
       setForm(initialForm);
+      setFormError("");
 
-      await loadProjects();
+      // Trigger a fresh project request.
+      setLoading(true);
+      setRefreshKey((current) => current + 1);
     } catch (err) {
       setFormError(
         err.response?.data?.message ||
@@ -207,6 +200,7 @@ const Projects = () => {
     }
   };
 
+  // Delete project.
   const handleDelete = async (projectId) => {
     const confirmed = window.confirm(
       "Are you sure you want to delete this project? This action cannot be undone.",
@@ -233,10 +227,17 @@ const Projects = () => {
     }
   };
 
+  // Format date.
   const formatDate = (date) => {
     if (!date) return "No due date";
 
-    return new Date(date).toLocaleDateString("en-IN", {
+    const parsedDate = new Date(date);
+
+    if (Number.isNaN(parsedDate.getTime())) {
+      return "Date unavailable";
+    }
+
+    return parsedDate.toLocaleDateString("en-IN", {
       day: "numeric",
       month: "short",
       year: "numeric",
@@ -244,280 +245,209 @@ const Projects = () => {
   };
 
   const getPriorityClass = (priority) => {
-    return `priority-${priority}`;
+    return `priority-${priority || "medium"}`;
   };
 
   return (
-    <div className="dashboard-layout">
-      <aside className="dashboard-sidebar">
-        <div className="dashboard-logo">
-          <div className="brand-mark">D</div>
-          <span>DevTrack</span>
-        </div>
+    <>
+      <section className="dashboard-content projects-content">
+        {/* Welcome section */}
+        <div className="projects-welcome">
+          <div>
+            <span className="welcome-eyebrow">YOUR WORKSPACE</span>
 
-        <div className="sidebar-section-label">WORKSPACE</div>
+            <h2>Manage your projects, {firstName}.</h2>
 
-        <nav className="dashboard-nav">
-          <NavLink
-            to="/dashboard"
-            className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}
-          >
-            <LayoutDashboard size={19} />
-            <span>Overview</span>
-          </NavLink>
-
-          <NavLink
-            to="/projects"
-            className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}
-          >
-            <FolderKanban size={19} />
-            <span>Projects</span>
-          </NavLink>
-
-          <NavLink
-            to="/tasks"
-            className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}
-          >
-            <CircleCheck size={19} />
-            <span>Tasks</span>
-          </NavLink>
-
-          <NavLink
-            to="/issues"
-            className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}
-          >
-            <Bug size={19} />
-            <span>Issues</span>
-          </NavLink>
-        </nav>
-
-        <div className="sidebar-bottom">
-          <div className="sidebar-section-label">PREFERENCES</div>
-
-          <div className="nav-item disabled">
-            <Settings size={19} />
-            <span>Settings</span>
+            <p>Organize development work and keep track of project progress.</p>
           </div>
 
-          <button className="logout-button" onClick={handleLogout}>
-            <LogOut size={19} />
-            <span>Sign out</span>
+          <FolderKanban size={65} strokeWidth={1.2} />
+        </div>
+
+        {/* Projects heading */}
+        <div className="projects-toolbar">
+          <div>
+            <h2>All projects</h2>
+
+            <p>
+              {projects.length} {projects.length === 1 ? "project" : "projects"}{" "}
+              found
+            </p>
+          </div>
+
+          <button
+            className="project-primary-button"
+            onClick={openCreateModal}
+            type="button"
+          >
+            <Plus size={18} />
+            New project
           </button>
         </div>
-      </aside>
 
-      <main className="dashboard-main">
-        <header className="dashboard-header">
-          <div>
-            <span className="dashboard-breadcrumb">WORKSPACE / PROJECTS</span>
-            <h1>Projects</h1>
+        {/* Search and filters */}
+        <div className="projects-filters">
+          <div className="project-search">
+            <Search size={18} />
+
+            <input
+              type="search"
+              placeholder="Search projects..."
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              aria-label="Search projects"
+            />
           </div>
 
-          <div className="dashboard-header-actions">
-            <button
-              className="notification-button"
-              type="button"
-              aria-label="Notifications"
-              title="Notifications"
-            >
-              <Bell size={19} />
-            </button>
-            <div className="user-avatar">
-              {user?.name?.charAt(0)?.toUpperCase() || "D"}
-            </div>
+          <select
+            value={statusFilter}
+            onChange={(event) => setStatusFilter(event.target.value)}
+            aria-label="Filter by status"
+          >
+            <option value="">All statuses</option>
+            <option value="planning">Planning</option>
+            <option value="active">Active</option>
+            <option value="on-hold">On Hold</option>
+            <option value="completed">Completed</option>
+          </select>
 
-            <div className="header-user-info">
-              <strong>{user?.name || "Developer"}</strong>
-              <span>{user?.role || "user"}</span>
-            </div>
-          </div>
-        </header>
+          <select
+            value={priorityFilter}
+            onChange={(event) => setPriorityFilter(event.target.value)}
+            aria-label="Filter by priority"
+          >
+            <option value="">All priorities</option>
+            <option value="low">Low priority</option>
+            <option value="medium">Medium priority</option>
+            <option value="high">High priority</option>
+          </select>
+        </div>
 
-        <section className="dashboard-content projects-content">
-          <div className="projects-welcome">
-            <div>
-              <span className="welcome-eyebrow">YOUR WORKSPACE</span>
-              <h2>Manage your projects, {firstName}.</h2>
-              <p>
-                Organize development work and keep track of project progress.
-              </p>
-            </div>
-
-            <FolderKanban size={65} strokeWidth={1.2} />
-          </div>
-
-          <div className="projects-toolbar">
-            <div>
-              <h2>All projects</h2>
-              <p>
-                {projects.length}{" "}
-                {projects.length === 1 ? "project" : "projects"} found
-              </p>
-            </div>
+        {/* Error message */}
+        {error && (
+          <div className="projects-error" role="alert">
+            {error}
 
             <button
-              className="project-primary-button"
-              onClick={openCreateModal}
               type="button"
+              onClick={handleRefresh}
+              aria-label="Retry loading projects"
             >
-              <Plus size={18} />
-              New project
+              Retry
             </button>
           </div>
+        )}
 
-          <div className="projects-filters">
-            <div className="project-search">
-              <Search size={18} />
-              <input
-                type="search"
-                placeholder="Search projects..."
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                aria-label="Search projects"
-              />
+        {/* Project content */}
+        {loading ? (
+          <div className="projects-state">
+            <LoaderCircle className="projects-loader" size={30} />
+
+            <p>Loading your projects...</p>
+          </div>
+        ) : projects.length === 0 ? (
+          <div className="projects-empty">
+            <div className="projects-empty-icon">
+              <FolderKanban size={30} />
             </div>
 
-            <select
-              value={statusFilter}
-              onChange={(event) => setStatusFilter(event.target.value)}
-              aria-label="Filter by status"
-            >
-              <option value="">All statuses</option>
-              <option value="planning">Planning</option>
-              <option value="active">Active</option>
-              <option value="on-hold">On Hold</option>
-              <option value="completed">Completed</option>
-            </select>
+            <h3>No projects found</h3>
 
-            <select
-              value={priorityFilter}
-              onChange={(event) => setPriorityFilter(event.target.value)}
-              aria-label="Filter by priority"
-            >
-              <option value="">All priorities</option>
-              <option value="low">Low priority</option>
-              <option value="medium">Medium priority</option>
-              <option value="high">High priority</option>
-            </select>
-          </div>
+            <p>
+              {search || statusFilter || priorityFilter
+                ? "Try changing your search or filters."
+                : "Create your first project to get started."}
+            </p>
 
-          {error && (
-            <div className="projects-error" role="alert">
-              {error}
+            {!search && !statusFilter && !priorityFilter && (
               <button
+                className="project-primary-button"
+                onClick={openCreateModal}
                 type="button"
-                onClick={loadProjects}
-                aria-label="Retry loading projects"
               >
-                Retry
+                <Plus size={17} />
+                Create project
               </button>
-            </div>
-          )}
-
-          {loading ? (
-            <div className="projects-state">
-              <LoaderCircle className="projects-loader" size={30} />
-              <p>Loading your projects...</p>
-            </div>
-          ) : projects.length === 0 ? (
-            <div className="projects-empty">
-              <div className="projects-empty-icon">
-                <FolderKanban size={30} />
-              </div>
-
-              <h3>No projects found</h3>
-
-              <p>
-                {search || statusFilter || priorityFilter
-                  ? "Try changing your search or filters."
-                  : "Create your first project to get started."}
-              </p>
-
-              {!search && !statusFilter && !priorityFilter && (
-                <button
-                  className="project-primary-button"
-                  onClick={openCreateModal}
-                  type="button"
-                >
-                  <Plus size={17} />
-                  Create project
-                </button>
-              )}
-            </div>
-          ) : (
-            <div className="projects-grid">
-              {projects.map((project) => (
-                <article className="project-card" key={project._id}>
-                  <div className="project-card-top">
-                    <div className="project-card-icon">
-                      <FolderKanban size={21} />
-                    </div>
-
-                    <div className="project-card-actions">
-                      <button
-                        type="button"
-                        onClick={() => openEditModal(project)}
-                        aria-label={`Edit ${project.title}`}
-                        title="Edit project"
-                      >
-                        <Pencil size={16} />
-                      </button>
-
-                      <button
-                        type="button"
-                        className="project-delete-button"
-                        onClick={() => handleDelete(project._id)}
-                        disabled={deletingId === project._id}
-                        aria-label={`Delete ${project.title}`}
-                        title="Delete project"
-                      >
-                        {deletingId === project._id ? (
-                          <LoaderCircle size={16} className="projects-loader" />
-                        ) : (
-                          <Trash2 size={16} />
-                        )}
-                      </button>
-                    </div>
+            )}
+          </div>
+        ) : (
+          <div className="projects-grid">
+            {projects.map((project) => (
+              <article className="project-card" key={project._id}>
+                <div className="project-card-top">
+                  <div className="project-card-icon">
+                    <FolderKanban size={21} />
                   </div>
 
-                  <h3>{project.title}</h3>
-
-                  <p className="project-description">
-                    {project.description || "No description provided."}
-                  </p>
-
-                  <div className="project-badges">
-                    <span className={`project-status status-${project.status}`}>
-                      {statusLabels[project.status] || project.status}
-                    </span>
-
-                    <span
-                      className={`project-priority ${getPriorityClass(project.priority)}`}
+                  <div className="project-card-actions">
+                    <button
+                      type="button"
+                      onClick={() => openEditModal(project)}
+                      aria-label={`Edit ${project.title}`}
+                      title="Edit project"
                     >
-                      {project.priority} priority
-                    </span>
+                      <Pencil size={16} />
+                    </button>
+
+                    <button
+                      type="button"
+                      className="project-delete-button"
+                      onClick={() => handleDelete(project._id)}
+                      disabled={deletingId === project._id}
+                      aria-label={`Delete ${project.title}`}
+                      title="Delete project"
+                    >
+                      {deletingId === project._id ? (
+                        <LoaderCircle size={16} className="projects-loader" />
+                      ) : (
+                        <Trash2 size={16} />
+                      )}
+                    </button>
                   </div>
+                </div>
 
-                  <div className="project-card-footer">
-                    <span>
-                      <CalendarDays size={15} />
-                      {formatDate(project.dueDate)}
-                    </span>
+                <h3>{project.title}</h3>
 
-                    <ArrowUpRight size={17} />
-                  </div>
-                </article>
-              ))}
-            </div>
-          )}
-        </section>
-      </main>
+                <p className="project-description">
+                  {project.description || "No description provided."}
+                </p>
 
+                <div className="project-badges">
+                  <span className={`project-status status-${project.status}`}>
+                    {statusLabels[project.status] || project.status}
+                  </span>
+
+                  <span
+                    className={`project-priority ${getPriorityClass(
+                      project.priority,
+                    )}`}
+                  >
+                    {project.priority || "medium"} priority
+                  </span>
+                </div>
+
+                <div className="project-card-footer">
+                  <span>
+                    <CalendarDays size={15} />
+                    {formatDate(project.dueDate)}
+                  </span>
+
+                  <ArrowUpRight size={17} />
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* Create / Edit project modal */}
       {modalOpen && (
         <div
           className="project-modal-overlay"
           onMouseDown={(event) => {
-            if (event.target === event.currentTarget) closeModal();
+            if (event.target === event.currentTarget) {
+              closeModal();
+            }
           }}
         >
           <section
@@ -529,6 +459,7 @@ const Projects = () => {
             <div className="project-modal-header">
               <div>
                 <span className="project-modal-eyebrow">PROJECT DETAILS</span>
+
                 <h2 id="project-modal-title">
                   {editingProject ? "Edit project" : "Create project"}
                 </h2>
@@ -548,6 +479,7 @@ const Projects = () => {
             <form onSubmit={handleSubmit}>
               <div className="project-form-field">
                 <label htmlFor="project-title">Project title *</label>
+
                 <input
                   id="project-title"
                   name="title"
@@ -563,6 +495,7 @@ const Projects = () => {
 
               <div className="project-form-field">
                 <label htmlFor="project-description">Description</label>
+
                 <textarea
                   id="project-description"
                   name="description"
@@ -577,6 +510,7 @@ const Projects = () => {
               <div className="project-form-row">
                 <div className="project-form-field">
                   <label htmlFor="project-status">Status</label>
+
                   <select
                     id="project-status"
                     name="status"
@@ -592,6 +526,7 @@ const Projects = () => {
 
                 <div className="project-form-field">
                   <label htmlFor="project-priority">Priority</label>
+
                   <select
                     id="project-priority"
                     name="priority"
@@ -607,6 +542,7 @@ const Projects = () => {
 
               <div className="project-form-field">
                 <label htmlFor="project-due-date">Due date</label>
+
                 <input
                   id="project-due-date"
                   name="dueDate"
@@ -653,7 +589,7 @@ const Projects = () => {
           </section>
         </div>
       )}
-    </div>
+    </>
   );
 };
 

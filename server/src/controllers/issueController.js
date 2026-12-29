@@ -1,6 +1,9 @@
 import mongoose from "mongoose";
+
 import Issue from "../models/Issue.js";
 import Project from "../models/Project.js";
+import { createNotification } from "../services/notificationService.js";
+
 import {
   createIssueSchema,
   updateIssueSchema,
@@ -26,6 +29,7 @@ const verifyProjectOwnership = async (projectId, ownerId) => {
   return Boolean(project);
 };
 
+// Create a new issue.
 export const createIssue = async (req, res, next) => {
   try {
     const result = createIssueSchema.safeParse(req.body);
@@ -55,6 +59,15 @@ export const createIssue = async (req, res, next) => {
       owner: req.user._id,
     });
 
+    await createNotification({
+      recipient: req.user._id,
+      type: "issue.created",
+      title: "Issue created",
+      message: `Your issue "${issue.title}" was created successfully.`,
+      resourceType: "issue",
+      resourceId: issue._id,
+    });
+
     const populatedIssue = await Issue.findById(issue._id).populate(
       "project",
       "title status",
@@ -70,6 +83,7 @@ export const createIssue = async (req, res, next) => {
   }
 };
 
+// Retrieve issues belonging to the authenticated user.
 export const getIssues = async (req, res, next) => {
   try {
     const { status, priority, project, search } = req.query;
@@ -122,6 +136,7 @@ export const getIssues = async (req, res, next) => {
   }
 };
 
+// Retrieve one issue owned by the authenticated user.
 export const getIssueById = async (req, res, next) => {
   try {
     const { issueId } = req.params;
@@ -154,6 +169,7 @@ export const getIssueById = async (req, res, next) => {
   }
 };
 
+// Update an issue owned by the authenticated user.
 export const updateIssue = async (req, res, next) => {
   try {
     const { issueId } = req.params;
@@ -213,6 +229,36 @@ export const updateIssue = async (req, res, next) => {
       },
     ).populate("project", "title status");
 
+    if (!issue) {
+      return res.status(404).json({
+        success: false,
+        message: "Issue not found",
+      });
+    }
+
+    const resolvedNow =
+      existingIssue.status !== "resolved" && issue.status === "resolved";
+
+    if (resolvedNow) {
+      await createNotification({
+        recipient: req.user._id,
+        type: "issue.resolved",
+        title: "Issue resolved",
+        message: `Your issue "${issue.title}" has been resolved.`,
+        resourceType: "issue",
+        resourceId: issue._id,
+      });
+    } else {
+      await createNotification({
+        recipient: req.user._id,
+        type: "issue.updated",
+        title: "Issue updated",
+        message: `Your issue "${issue.title}" was updated successfully.`,
+        resourceType: "issue",
+        resourceId: issue._id,
+      });
+    }
+
     return res.status(200).json({
       success: true,
       message: "Issue updated successfully",
@@ -223,6 +269,7 @@ export const updateIssue = async (req, res, next) => {
   }
 };
 
+// Delete an issue owned by the authenticated user.
 export const deleteIssue = async (req, res, next) => {
   try {
     const { issueId } = req.params;
@@ -245,6 +292,15 @@ export const deleteIssue = async (req, res, next) => {
         message: "Issue not found",
       });
     }
+
+    await createNotification({
+      recipient: req.user._id,
+      type: "issue.deleted",
+      title: "Issue deleted",
+      message: `Your issue "${issue.title}" was deleted.`,
+      resourceType: "issue",
+      resourceId: issue._id,
+    });
 
     return res.status(200).json({
       success: true,

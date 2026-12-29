@@ -1,10 +1,7 @@
-import { useCallback, useEffect, useState } from "react";
-import { NavLink, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+
 import {
-  LayoutDashboard,
-  FolderKanban,
   Bug,
-  Settings,
   Plus,
   Search,
   Pencil,
@@ -12,15 +9,14 @@ import {
   CalendarDays,
   X,
   RefreshCw,
-  LogOut,
-  Bell,
   CircleAlert,
   CircleCheck,
   Clock3,
   Circle,
+  FolderKanban,
+  LoaderCircle,
 } from "lucide-react";
 
-import { useAuth } from "../context/AuthContext";
 import issueService from "../services/issueService";
 import projectService from "../services/projectService";
 
@@ -48,7 +44,9 @@ const formatDate = (dateValue) => {
 
   const date = new Date(dateValue);
 
-  if (Number.isNaN(date.getTime())) return "No due date";
+  if (Number.isNaN(date.getTime())) {
+    return "No due date";
+  }
 
   return date.toLocaleDateString("en-IN", {
     day: "numeric",
@@ -63,15 +61,17 @@ const isOverdue = (dateValue, status) => {
   }
 
   const dueDate = new Date(dateValue);
+
+  if (Number.isNaN(dueDate.getTime())) {
+    return false;
+  }
+
   dueDate.setHours(23, 59, 59, 999);
 
   return dueDate < new Date();
 };
 
 function Issues() {
-  const navigate = useNavigate();
-  const { user, logout } = useAuth();
-
   const [issues, setIssues] = useState([]);
   const [projects, setProjects] = useState([]);
 
@@ -84,113 +84,118 @@ function Issues() {
   const [priorityFilter, setPriorityFilter] = useState("");
   const [projectFilter, setProjectFilter] = useState("");
 
+  const [refreshKey, setRefreshKey] = useState(0);
+
   const [modalOpen, setModalOpen] = useState(false);
   const [editingIssue, setEditingIssue] = useState(null);
   const [form, setForm] = useState(initialForm);
   const [formError, setFormError] = useState("");
 
-  const loadIssues = useCallback(async () => {
-    try {
+  const [deletingId, setDeletingId] = useState(null);
 
-      const filters = {};
-
-      if (search.trim()) filters.search = search.trim();
-      if (statusFilter) filters.status = statusFilter;
-      if (priorityFilter) filters.priority = priorityFilter;
-      if (projectFilter) filters.project = projectFilter;
-
-      const response = await issueService.getIssues(filters);
-      setIssues(response.issues || []);
-    } catch (err) {
-      setError(
-        err.response?.data?.message ||
-          "Unable to load issues. Please try again.",
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, [search, statusFilter, priorityFilter, projectFilter]);
-
+  // Fetch issues when filters or refresh key change.
   useEffect(() => {
     let cancelled = false;
 
-    projectService
-      .getProjects()
-      .then((response) => {
-        if (!cancelled) {
-          setProjects(response.projects || []);
+    const fetchIssues = async () => {
+      try {
+        const filters = {};
+
+        if (search.trim()) {
+          filters.search = search.trim();
         }
-      })
-      .catch((err) => {
-        console.error("Unable to load projects:", err);
 
-        if (!cancelled) {
-          setProjects([]);
+        if (statusFilter) {
+          filters.status = statusFilter;
         }
-      });
 
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+        if (priorityFilter) {
+          filters.priority = priorityFilter;
+        }
 
-  useEffect(() => {
-    let cancelled = false;
+        if (projectFilter) {
+          filters.project = projectFilter;
+        }
 
-    const filters = {};
+        const response = await issueService.getIssues(filters);
 
-    if (search.trim()) filters.search = search.trim();
-    if (statusFilter) filters.status = statusFilter;
-    if (priorityFilter) filters.priority = priorityFilter;
-    if (projectFilter) filters.project = projectFilter;
-
-    issueService
-      .getIssues(filters)
-      .then((response) => {
         if (!cancelled) {
           setIssues(response.issues || []);
           setError("");
         }
-      })
-      .catch((err) => {
+      } catch (err) {
         if (!cancelled) {
           setError(
             err.response?.data?.message ||
               "Unable to load issues. Please try again.",
           );
         }
-      })
-      .finally(() => {
+      } finally {
         if (!cancelled) {
           setLoading(false);
         }
-      });
+      }
+    };
+
+    fetchIssues();
 
     return () => {
       cancelled = true;
     };
-  }, [search, statusFilter, priorityFilter, projectFilter]);
+  }, [search, statusFilter, priorityFilter, projectFilter, refreshKey]);
 
-  const handleLogout = () => {
-    logout();
-    navigate("/login");
+  // Fetch projects for issue creation and filtering.
+  useEffect(() => {
+    let cancelled = false;
+
+    const fetchProjects = async () => {
+      try {
+        const response = await projectService.getProjects();
+
+        if (!cancelled) {
+          setProjects(response.projects || []);
+        }
+      } catch {
+        if (!cancelled) {
+          setProjects([]);
+        }
+      }
+    };
+
+    fetchProjects();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Refresh issues.
+  const handleRefresh = () => {
+    setLoading(true);
+    setError("");
+    setRefreshKey((current) => current + 1);
   };
 
+  // Open create modal.
   const openCreateModal = () => {
     setEditingIssue(null);
+
     setForm({
       ...initialForm,
       project: projects[0]?._id || "",
     });
+
     setFormError("");
     setModalOpen(true);
   };
 
+  // Open edit modal.
   const openEditModal = (issue) => {
     const projectId =
       typeof issue.project === "object" ? issue.project?._id : issue.project;
 
     setEditingIssue(issue);
+
     setForm({
       title: issue.title || "",
       description: issue.description || "",
@@ -201,10 +206,12 @@ function Issues() {
         : "",
       project: projectId || "",
     });
+
     setFormError("");
     setModalOpen(true);
   };
 
+  // Close modal.
   const closeModal = () => {
     if (saving) return;
 
@@ -214,6 +221,7 @@ function Issues() {
     setFormError("");
   };
 
+  // Handle form changes.
   const handleFormChange = (event) => {
     const { name, value } = event.target;
 
@@ -223,14 +231,11 @@ function Issues() {
     }));
   };
 
+  // Create or update issue.
   const handleSubmit = async (event) => {
     event.preventDefault();
-    setFormError("");
 
-    if (!form.title.trim()) {
-      setFormError("Issue title is required.");
-      return;
-    }
+    setFormError("");
 
     if (form.title.trim().length < 3) {
       setFormError("Issue title must contain at least 3 characters.");
@@ -251,9 +256,9 @@ function Issues() {
       project: form.project,
     };
 
-    try {
-      setSaving(true);
+    setSaving(true);
 
+    try {
       if (editingIssue) {
         await issueService.updateIssue(editingIssue._id, issueData);
       } else {
@@ -263,11 +268,16 @@ function Issues() {
       setModalOpen(false);
       setEditingIssue(null);
       setForm(initialForm);
+      setFormError("");
 
-      await loadIssues();
+      // Trigger one fresh request.
+      setLoading(true);
+      setError("");
+      setRefreshKey((current) => current + 1);
     } catch (err) {
       setFormError(
         err.response?.data?.message ||
+          err.response?.data?.errors?.map((item) => item.message).join(", ") ||
           "Unable to save the issue. Please try again.",
       );
     } finally {
@@ -275,6 +285,7 @@ function Issues() {
     }
   };
 
+  // Delete issue.
   const handleDelete = async (issue) => {
     const confirmed = window.confirm(
       `Are you sure you want to delete "${issue.title}"?`,
@@ -282,18 +293,24 @@ function Issues() {
 
     if (!confirmed) return;
 
+    setDeletingId(issue._id);
+    setError("");
+
     try {
-      setError("");
       await issueService.deleteIssue(issue._id);
-      await loadIssues();
+
+      setIssues((current) => current.filter((item) => item._id !== issue._id));
     } catch (err) {
       setError(
         err.response?.data?.message ||
           "Unable to delete the issue. Please try again.",
       );
+    } finally {
+      setDeletingId(null);
     }
   };
 
+  // Resolve project name.
   const getProjectName = (issue) => {
     if (issue.project && typeof issue.project === "object") {
       return issue.project.title || "Unknown project";
@@ -306,10 +323,7 @@ function Issues() {
     return matchingProject?.title || "Unknown project";
   };
 
-  const getUserInitial = () => {
-    return user?.name?.charAt(0)?.toUpperCase() || "U";
-  };
-
+  // Issue statistics.
   const openCount = issues.filter((issue) => issue.status === "open").length;
 
   const inProgressCount = issues.filter(
@@ -321,259 +335,202 @@ function Issues() {
   ).length;
 
   return (
-    <div className="dashboard-layout">
-      <aside className="dashboard-sidebar">
-        <div className="dashboard-logo">
-          <div className="brand-mark">D</div>
-          <span>DevTrack</span>
-        </div>
+    <>
+      <section className="dashboard-content tasks-content">
+        {/* Page heading */}
+        <div className="tasks-heading">
+          <div>
+            <div className="tasks-eyebrow">PROJECT WORKSPACE</div>
 
-        <div className="sidebar-section-label">WORKSPACE</div>
+            <h1>Issues</h1>
 
-        <nav className="dashboard-nav">
-          <NavLink
-            to="/dashboard"
-            className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}
-          >
-            <LayoutDashboard size={19} />
-            <span>Overview</span>
-          </NavLink>
-
-          <NavLink
-            to="/projects"
-            className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}
-          >
-            <FolderKanban size={19} />
-            <span>Projects</span>
-          </NavLink>
-
-          <NavLink
-            to="/tasks"
-            className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}
-          >
-            <CircleCheck size={19} />
-            <span>Tasks</span>
-          </NavLink>
-
-          <NavLink
-            to="/issues"
-            className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}
-          >
-            <Bug size={19} />
-            <span>Issues</span>
-          </NavLink>
-        </nav>
-
-        <div className="sidebar-bottom">
-          <div className="sidebar-section-label">PREFERENCES</div>
-
-          <div className="nav-item disabled">
-            <Settings size={19} />
-            <span>Settings</span>
+            <p className="tasks-subtitle">
+              Track, prioritize, and resolve project issues.
+            </p>
           </div>
 
-          <button className="logout-button" onClick={handleLogout}>
-            <LogOut size={19} />
-            <span>Sign out</span>
+          <button
+            className="tasks-primary-button"
+            onClick={openCreateModal}
+            disabled={projects.length === 0}
+            title={
+              projects.length === 0
+                ? "Create a project before adding issues"
+                : "Create a new issue"
+            }
+            type="button"
+          >
+            <Plus size={18} />
+            <span>New Issue</span>
           </button>
         </div>
-      </aside>
 
-      <main className="dashboard-main">
-        <header className="dashboard-header">
-          <div>
-            <span className="dashboard-breadcrumb">WORKSPACE / ISSUES</span>
-            <h1>Issues</h1>
-          </div>
-
-          <div className="dashboard-header-actions">
-            <button
-              className="notification-button"
-              type="button"
-              aria-label="Notifications"
-              title="Notifications"
-            >
-              <Bell size={19} />
-            </button>
-
-            <div className="user-avatar">{getUserInitial()}</div>
-
-            <div className="header-user-info">
-              <strong>{user?.name || "Developer"}</strong>
-              <span>{user?.role || "user"}</span>
+        {/* Issue statistics */}
+        <div className="tasks-stats">
+          <div className="tasks-stat-card">
+            <div className="tasks-stat-icon">
+              <Bug size={20} />
             </div>
-          </div>
-        </header>
 
-        <section className="dashboard-content tasks-content">
-          <div className="tasks-heading">
             <div>
-              <div className="tasks-eyebrow">PROJECT WORKSPACE</div>
-              <h1>Issues</h1>
-              <p className="tasks-subtitle">
-                Track, prioritize, and resolve project issues.
-              </p>
+              <span>Total Issues</span>
+              <strong>{issues.length}</strong>
+            </div>
+          </div>
+
+          <div className="tasks-stat-card">
+            <div className="tasks-stat-icon issue-stat-open">
+              <CircleAlert size={20} />
             </div>
 
-            <button
-              className="tasks-primary-button"
-              onClick={openCreateModal}
-              disabled={projects.length === 0}
-              title={
-                projects.length === 0
-                  ? "Create a project before adding issues"
-                  : "Create a new issue"
-              }
-            >
-              <Plus size={18} />
-              <span>New Issue</span>
+            <div>
+              <span>Open</span>
+              <strong>{openCount}</strong>
+            </div>
+          </div>
+
+          <div className="tasks-stat-card">
+            <div className="tasks-stat-icon issue-stat-progress">
+              <Clock3 size={20} />
+            </div>
+
+            <div>
+              <span>In Progress</span>
+              <strong>{inProgressCount}</strong>
+            </div>
+          </div>
+
+          <div className="tasks-stat-card">
+            <div className="tasks-stat-icon issue-stat-resolved">
+              <CircleCheck size={20} />
+            </div>
+
+            <div>
+              <span>Resolved</span>
+              <strong>{resolvedCount}</strong>
+            </div>
+          </div>
+        </div>
+
+        {/* Search and filters */}
+        <div className="tasks-toolbar">
+          <div className="tasks-search">
+            <Search size={18} />
+
+            <input
+              type="search"
+              placeholder="Search issues..."
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              aria-label="Search issues"
+            />
+          </div>
+
+          <select
+            value={statusFilter}
+            onChange={(event) => setStatusFilter(event.target.value)}
+            aria-label="Filter by status"
+          >
+            <option value="">All statuses</option>
+            <option value="open">Open</option>
+            <option value="in-progress">In Progress</option>
+            <option value="resolved">Resolved</option>
+            <option value="closed">Closed</option>
+          </select>
+
+          <select
+            value={priorityFilter}
+            onChange={(event) => setPriorityFilter(event.target.value)}
+            aria-label="Filter by priority"
+          >
+            <option value="">All priorities</option>
+            <option value="low">Low</option>
+            <option value="medium">Medium</option>
+            <option value="high">High</option>
+            <option value="critical">Critical</option>
+          </select>
+
+          <select
+            value={projectFilter}
+            onChange={(event) => setProjectFilter(event.target.value)}
+            aria-label="Filter by project"
+          >
+            <option value="">All projects</option>
+
+            {projects.map((project) => (
+              <option key={project._id} value={project._id}>
+                {project.title}
+              </option>
+            ))}
+          </select>
+
+          <button
+            className="task-action-button"
+            type="button"
+            onClick={handleRefresh}
+            title="Refresh issues"
+            aria-label="Refresh issues"
+            disabled={loading}
+          >
+            <RefreshCw size={17} />
+          </button>
+        </div>
+
+        {/* Error message */}
+        {error && (
+          <div className="tasks-error" role="alert">
+            <span>{error}</span>
+
+            <button type="button" onClick={handleRefresh} disabled={loading}>
+              <RefreshCw size={15} />
+              Retry
             </button>
           </div>
+        )}
 
-          <div className="tasks-stats">
-            <div className="tasks-stat-card">
-              <div className="tasks-stat-icon">
-                <Bug size={20} />
-              </div>
-              <div>
-                <span>Total Issues</span>
-                <strong>{issues.length}</strong>
-              </div>
-            </div>
-
-            <div className="tasks-stat-card">
-              <div className="tasks-stat-icon issue-stat-open">
-                <CircleAlert size={20} />
-              </div>
-              <div>
-                <span>Open</span>
-                <strong>{openCount}</strong>
-              </div>
-            </div>
-
-            <div className="tasks-stat-card">
-              <div className="tasks-stat-icon issue-stat-progress">
-                <Clock3 size={20} />
-              </div>
-              <div>
-                <span>In Progress</span>
-                <strong>{inProgressCount}</strong>
-              </div>
-            </div>
-
-            <div className="tasks-stat-card">
-              <div className="tasks-stat-icon issue-stat-resolved">
-                <CircleCheck size={20} />
-              </div>
-              <div>
-                <span>Resolved</span>
-                <strong>{resolvedCount}</strong>
-              </div>
-            </div>
+        {/* Issue list */}
+        {loading ? (
+          <div className="tasks-loading">
+            <LoaderCircle size={28} className="projects-loader" />
+            <p>Loading issues...</p>
           </div>
-
-          <div className="tasks-toolbar">
-            <div className="tasks-search">
-              <Search size={18} />
-              <input
-                type="text"
-                placeholder="Search issues..."
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-              />
+        ) : issues.length === 0 ? (
+          <div className="tasks-empty">
+            <div className="tasks-empty-icon">
+              <Bug size={30} />
             </div>
 
-            <select
-              value={statusFilter}
-              onChange={(event) => setStatusFilter(event.target.value)}
-              aria-label="Filter by status"
-            >
-              <option value="">All statuses</option>
-              <option value="open">Open</option>
-              <option value="in-progress">In Progress</option>
-              <option value="resolved">Resolved</option>
-              <option value="closed">Closed</option>
-            </select>
+            <h3>No issues found</h3>
 
-            <select
-              value={priorityFilter}
-              onChange={(event) => setPriorityFilter(event.target.value)}
-              aria-label="Filter by priority"
-            >
-              <option value="">All priorities</option>
-              <option value="low">Low</option>
-              <option value="medium">Medium</option>
-              <option value="high">High</option>
-              <option value="critical">Critical</option>
-            </select>
+            <p>
+              {projects.length === 0
+                ? "Create a project first, then you can start tracking issues."
+                : search || statusFilter || priorityFilter || projectFilter
+                  ? "Try changing your search or filters."
+                  : "Create your first issue to start tracking project problems."}
+            </p>
 
-            <select
-              value={projectFilter}
-              onChange={(event) => setProjectFilter(event.target.value)}
-              aria-label="Filter by project"
-            >
-              <option value="">All projects</option>
-              {projects.map((project) => (
-                <option key={project._id} value={project._id}>
-                  {project.title}
-                </option>
-              ))}
-            </select>
-
-            <button
-              className="task-action-button"
-              type="button"
-              onClick={loadIssues}
-              title="Refresh issues"
-              aria-label="Refresh issues"
-            >
-              <RefreshCw size={17} />
-            </button>
-          </div>
-
-          {error && (
-            <div className="tasks-error">
-              <span>{error}</span>
-              <button type="button" onClick={loadIssues}>
-                Retry
-              </button>
-            </div>
-          )}
-
-          {loading ? (
-            <div className="tasks-loading">
-              <div className="tasks-spinner" />
-              <p>Loading issues...</p>
-            </div>
-          ) : issues.length === 0 ? (
-            <div className="tasks-empty">
-              <div className="tasks-empty-icon">
-                <Bug size={30} />
-              </div>
-
-              <h3>No issues found</h3>
-
-              <p>
-                {projects.length === 0
-                  ? "Create a project first, then you can start tracking issues."
-                  : search || statusFilter || priorityFilter || projectFilter
-                    ? "Try changing your search or filters."
-                    : "Create your first issue to start tracking project problems."}
-              </p>
-
-              {projects.length > 0 && (
+            {projects.length > 0 &&
+              !search &&
+              !statusFilter &&
+              !priorityFilter &&
+              !projectFilter && (
                 <button
                   className="tasks-primary-button"
                   onClick={openCreateModal}
+                  type="button"
                 >
                   <Plus size={18} />
                   Create Issue
                 </button>
               )}
-            </div>
-          ) : (
-            <div className="tasks-list">
-              {issues.map((issue) => (
+          </div>
+        ) : (
+          <div className="tasks-list">
+            {issues.map((issue) => {
+              const overdue = isOverdue(issue.dueDate, issue.status);
+
+              return (
                 <article className="task-card" key={issue._id}>
                   <div className="task-card-main">
                     <div className="task-card-title-row">
@@ -598,23 +555,21 @@ function Issues() {
                         className={`task-priority priority-${issue.priority}`}
                       >
                         <Circle size={9} />
+
                         {issue.priority === "critical"
                           ? "Critical"
-                          : issue.priority?.charAt(0).toUpperCase() +
-                            issue.priority?.slice(1)}
+                          : issue.priority
+                            ? issue.priority.charAt(0).toUpperCase() +
+                              issue.priority.slice(1)
+                            : "Medium"}
                       </span>
 
                       <span
-                        className={`task-due-date ${
-                          isOverdue(issue.dueDate, issue.status)
-                            ? "overdue"
-                            : ""
-                        }`}
+                        className={`task-due-date ${overdue ? "overdue" : ""}`}
                       >
                         <CalendarDays size={15} />
-                        {isOverdue(issue.dueDate, issue.status)
-                          ? "Overdue: "
-                          : ""}
+
+                        {overdue ? "Overdue: " : ""}
                         {formatDate(issue.dueDate)}
                       </span>
                     </div>
@@ -637,22 +592,30 @@ function Issues() {
                       onClick={() => handleDelete(issue)}
                       title="Delete issue"
                       aria-label={`Delete ${issue.title}`}
+                      disabled={deletingId === issue._id}
                     >
-                      <Trash2 size={16} />
+                      {deletingId === issue._id ? (
+                        <LoaderCircle size={16} className="projects-loader" />
+                      ) : (
+                        <Trash2 size={16} />
+                      )}
                     </button>
                   </div>
                 </article>
-              ))}
-            </div>
-          )}
-        </section>
-      </main>
+              );
+            })}
+          </div>
+        )}
+      </section>
 
+      {/* Create / Edit issue modal */}
       {modalOpen && (
         <div
           className="tasks-modal-overlay"
           onMouseDown={(event) => {
-            if (event.target === event.currentTarget) closeModal();
+            if (event.target === event.currentTarget) {
+              closeModal();
+            }
           }}
         >
           <div
@@ -666,6 +629,7 @@ function Issues() {
                 <h2 id="issue-modal-title">
                   {editingIssue ? "Edit Issue" : "Create New Issue"}
                 </h2>
+
                 <p>
                   {editingIssue
                     ? "Update the issue details."
@@ -687,6 +651,7 @@ function Issues() {
             <form onSubmit={handleSubmit}>
               <div className="tasks-form-group">
                 <label htmlFor="issue-title">Issue title *</label>
+
                 <input
                   id="issue-title"
                   name="title"
@@ -694,6 +659,7 @@ function Issues() {
                   placeholder="e.g. Login validation is failing"
                   value={form.title}
                   onChange={handleFormChange}
+                  minLength={3}
                   maxLength={100}
                   required
                 />
@@ -701,6 +667,7 @@ function Issues() {
 
               <div className="tasks-form-group">
                 <label htmlFor="issue-description">Description</label>
+
                 <textarea
                   id="issue-description"
                   name="description"
@@ -714,6 +681,7 @@ function Issues() {
 
               <div className="tasks-form-group">
                 <label htmlFor="issue-project">Project *</label>
+
                 <select
                   id="issue-project"
                   name="project"
@@ -722,6 +690,7 @@ function Issues() {
                   required
                 >
                   <option value="">Select a project</option>
+
                   {projects.map((project) => (
                     <option key={project._id} value={project._id}>
                       {project.title}
@@ -733,6 +702,7 @@ function Issues() {
               <div className="tasks-form-row">
                 <div className="tasks-form-group">
                   <label htmlFor="issue-status">Status</label>
+
                   <select
                     id="issue-status"
                     name="status"
@@ -748,6 +718,7 @@ function Issues() {
 
                 <div className="tasks-form-group">
                   <label htmlFor="issue-priority">Priority</label>
+
                   <select
                     id="issue-priority"
                     name="priority"
@@ -764,6 +735,7 @@ function Issues() {
 
               <div className="tasks-form-group">
                 <label htmlFor="issue-due-date">Due date</label>
+
                 <input
                   id="issue-due-date"
                   name="dueDate"
@@ -773,7 +745,11 @@ function Issues() {
                 />
               </div>
 
-              {formError && <div className="tasks-form-error">{formError}</div>}
+              {formError && (
+                <div className="tasks-form-error" role="alert">
+                  {formError}
+                </div>
+              )}
 
               <div className="tasks-modal-actions">
                 <button
@@ -790,18 +766,23 @@ function Issues() {
                   className="tasks-primary-button"
                   disabled={saving}
                 >
-                  {saving
-                    ? "Saving..."
-                    : editingIssue
-                      ? "Save Changes"
-                      : "Create Issue"}
+                  {saving ? (
+                    <>
+                      <LoaderCircle size={17} className="projects-loader" />
+                      Saving...
+                    </>
+                  ) : editingIssue ? (
+                    "Save Changes"
+                  ) : (
+                    "Create Issue"
+                  )}
                 </button>
               </div>
             </form>
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 }
 
