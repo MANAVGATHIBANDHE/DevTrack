@@ -1,0 +1,145 @@
+
+/* =========================================
+   DEVTRACK 2.0 - LIGHT & DARK THEMES
+========================================= */
+
+/* -----------------------------------------
+   LIGHT THEME
+----------------------------------------- */
+
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  /* Application surfaces */
+  --bg-app: #f7f8fc;
+  --bg-surface: #ffffff;
+  --bg-surface-secondary: #f1f3f9;
+  --bg-surface-hover: #f5f6fb;
+  --bg-surface-elevated: #ffffff;
+  --bg-input: #ffffff;
+  --bg-disabled: #f1f3f6;
+  --bg-overlay: rgba(15, 23, 42, 0.48);
+
+  /* Text */
+  --text-primary: #182033;
+  --text-secondary: #596579;
+  --text-muted: #8791a3;
+  --text-disabled: #aab2c0;
+  --text-inverse: #ffffff;
+
+  /* Borders */
+  --border-default: #e5e8f0;
+  --border-strong: #d6dbe6;
+  --border-focus: #635bdb;
+
+  /* Sidebar */
+  --sidebar-bg: #ffffff;
+  --sidebar-text: #596579;
+  --sidebar-active-bg: #eeedff;
+  --sidebar-active-text: #5148c8;
+  --sidebar-border: #e5e8f0;
+
+  /* Interactive elements */
+  --interactive-hover: #f0efff;
+  --interactive-active: #e5e2ff;
+  --focus-ring: rgba(99, 91, 219, 0.22);
+
+  /* Status backgrounds */
+  --status-success-bg: #e8f7f0;
+  --status-success-text: #087a52;
+  --status-warning-bg: #fff5df;
+  --status-warning-text: #986000;
+  --status-danger-bg: #fff0f0;
+  --status-danger-text: #c03945;
+  --status-info-bg: #eaf2ff;
+  --status-info-text: #245db5;
+
+  /* Shadows */
+  --card-shadow: 0 2px 10px rgba(20, 30, 55, 0.04);
+  --popover-shadow: 0 12px 36px rgba(20, 30, 55, 0.12);
+  --modal-shadow: 0 20px 60px rgba(20, 30, 55, 0.18);
+
+  /* Scrollbar */
+  --scrollbar-track: #f1f3f9;
+  --scrollbar-thumb: #cbd2df;
+  --scrollbar-thumb-hover: #aeb8c8;
+
+  /* Selection */
+  --selection-bg: rgba(99, 91, 219, 0.18);
+  --selection-text: #302b83;
+
+  /* Links */
+  --link-color: #5148c8;
+  --link-hover: #3931a8;
+}
+
+/* -----------------------------------------
+   DARK THEME
+----------------------------------------- */
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Application surfaces */
+  --bg-app: #111827;
+  --bg-surface: #1b2535;
+  --bg-surface-secondary: #222e40;
+  --bg-surface-hover: #29364a;
+  --bg-surface-elevated: #202c3e;
+  --bg-input: #172233;
+  --bg-disabled: #202a39;
+  --bg-overlay: rgba(0, 0, 0, 0.68);
+
+  /* Text */
+  --text-primary: #f0f3fa;
+  --text-secondary: #b4bfd0;
+  --text-muted: #8996aa;
+  --text-disabled: #66748a;
+  --text-inverse: #ffffff;
+
+  /* Borders */
+  --border-default: #303d50;
+  --border-strong: #405069;
+  --border-focus: #a39bff;
+
+  /* Sidebar */
+  --sidebar-bg: #172131;
+  --sidebar-text: #b4bfd0;
+  --sidebar-active-bg: #302e58;
+  --sidebar-active-text: #c2bdff;
+  --sidebar-border: #303d50;
+
+  /* Interactive elements */
+  --interactive-hover: #302e50;
+  --interactive-active: #3b3768;
+  --focus-ring: rgba(163, 155, 255, 0.28);
+
+  /* Status backgrounds */
+  --status-success-bg: #173b32;
+  --status-success-text: #76dfb3;
+  --status-warning-bg: #44351e;
+  --status-warning-text: #ffd17a;
+  --status-danger-bg: #48282e;
+  --status-danger-text: #ff9da5;
+  --status-info-bg: #1d3655;
+  --status-info-text: #91bdff;
+
+  /* Shadows */
+  --card-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+  --popover-shadow: 0 12px 36px rgba(0, 0, 0, 0.3);
+  --modal-shadow: 0 20px 60px rgba(0, 0, 0, 0.48);
+
+  /* Scrollbar */
+  --scrollbar-track: #172131;
+  --scrollbar-thumb: #405069;
+  --scrollbar-thumb-hover: #586984;
+
+  /* Selection */
+  --selection-bg: rgba(163, 155, 255, 0.25);
+  --selection-text: #f0edff;
+
+  /* Links */
+  --link-color: #b8b1ff;
+  --link-hover: #d0cbff;
+}

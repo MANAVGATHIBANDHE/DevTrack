@@ -1,38 +1,56 @@
 
-/* Issue status badges */
+/* =========================================
+   DEVTRACK 2.0 - ISSUES PAGE STYLES
+========================================= */
+
+/* -----------------------------------------
+   ISSUE STATUS BADGES
+----------------------------------------- */
+
 .task-status.status-open {
-  color: #b45309;
-  background: #fff7ed;
+  color: var(--status-warning-text);
+  background: var(--status-warning-bg);
+}
+
+.task-status.status-in-progress {
+  color: var(--status-info-text);
+  background: var(--status-info-bg);
 }
 
 .task-status.status-resolved {
-  color: #047857;
-  background: #ecfdf5;
+  color: var(--status-success-text);
+  background: var(--status-success-bg);
 }
 
 .task-status.status-closed {
-  color: #64748b;
-  background: #f1f5f9;
+  color: var(--text-secondary);
+  background: var(--bg-surface-secondary);
 }
 
-/* Critical issue priority */
+/* -----------------------------------------
+   ISSUE PRIORITY
+----------------------------------------- */
+
 .task-priority.priority-critical {
-  color: #b91c1c;
-  font-weight: 700;
+  color: var(--status-danger-text);
+  font-weight: var(--font-weight-bold, 700);
 }
 
-/* Issue statistics */
+/* -----------------------------------------
+   ISSUE STATISTICS
+----------------------------------------- */
+
 .issue-stat-open {
-  color: #b45309;
-  background: #fff7ed;
+  color: var(--status-warning-text);
+  background: var(--status-warning-bg);
 }
 
 .issue-stat-progress {
-  color: #1d4ed8;
-  background: #eff6ff;
+  color: var(--status-info-text);
+  background: var(--status-info-bg);
 }
 
 .issue-stat-resolved {
-  color: #047857;
-  background: #ecfdf5;
+  color: var(--status-success-text);
+  background: var(--status-success-bg);
 }

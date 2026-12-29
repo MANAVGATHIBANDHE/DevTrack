@@ -9,10 +9,40 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Apply the user's saved appearance preference across the application.
+  // Apply the account theme, or the locally saved theme when logged out.
   useEffect(() => {
-    const theme = user?.preferences?.theme || "system";
-    document.documentElement.dataset.theme = theme;
+    const accountTheme = user?.preferences?.theme;
+    const preference =
+      accountTheme || localStorage.getItem("devtrack_theme") || "system";
+
+    // Keep the local preference synchronized with the account preference.
+    if (accountTheme) {
+      localStorage.setItem("devtrack_theme", accountTheme);
+    }
+
+    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+
+    const applyTheme = () => {
+      const effectiveTheme =
+        preference === "system"
+          ? mediaQuery.matches
+            ? "dark"
+            : "light"
+          : preference;
+
+      document.documentElement.dataset.theme = effectiveTheme;
+      document.documentElement.dataset.themePreference = preference;
+    };
+
+    applyTheme();
+
+    if (preference === "system") {
+      mediaQuery.addEventListener("change", applyTheme);
+    }
+
+    return () => {
+      mediaQuery.removeEventListener("change", applyTheme);
+    };
   }, [user?.preferences?.theme]);
 
   // Restore the authenticated session when the app loads.
@@ -28,8 +58,7 @@ export const AuthProvider = ({ children }) => {
       try {
         const response = await api.get("/auth/me");
         setUser(response.data.user);
-        // eslint-disable-next-line no-unused-vars
-      } catch (error) {
+      } catch {
         localStorage.removeItem("devtrack_token");
         setUser(null);
       } finally {
@@ -39,12 +68,6 @@ export const AuthProvider = ({ children }) => {
 
     restoreSession();
   }, []);
-
-  // Apply the user's saved appearance preference across the application.
-  useEffect(() => {
-    const theme = user?.preferences?.theme || "system";
-    document.documentElement.dataset.theme = theme;
-  }, [user?.preferences?.theme]);
 
   // Register a new account.
   const register = async (userData) => {
@@ -56,7 +79,7 @@ export const AuthProvider = ({ children }) => {
     return response.data;
   };
 
-  // Authenticate an existing account.
+  // Authenticate an existing user.
   const login = async (credentials) => {
     const response = await api.post("/auth/login", credentials);
 
@@ -91,7 +114,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
-};;;
+};
 
 // Custom hook for accessing authentication state.
 export const useAuth = () => {
